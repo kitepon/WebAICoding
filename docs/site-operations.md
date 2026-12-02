@@ -8,7 +8,7 @@
 - URL: `https://kitepon.dev/blog/`
 - 旧URL: `https://blog.kitepon.dev/`（Cloudflareで新URLへ301）
 - SSG: Hugo extended 0.164.0（`Dockerfile`と`.github/workflows/validate.yml`で同じ版を使う）
-- ホスティング: 非root nginx container。Caddyが`/blog*`をcontainerの8080へrouteする。nginxは`absolute_redirect off`でLocationを相対パスにする
+- ホスティング: 非root nginx container。Caddyが`/blog*`をcontainerの8080へrouteする。nginxは`absolute_redirect off`でLocationを相対パスにし、`access_log off`で公開訪問者のアクセスログを書かない（エラーのみ`error_log /dev/stderr warn`）
 - 本番build: `Dockerfile`で`/out/blog`へ生成し、nginxのdocument rootへcopyする
 - healthcheck: `/healthz`
 - テーマ: `layouts/`と`assets/`にある自前テーマ
@@ -61,7 +61,7 @@ sudo -n docker inspect --format '{{.Config.Image}} {{.State.Health.Status}}' kit
 
 - `Dockerfile`: Hugoのbuildとnginx image。`KITEPON_RELEASE`にcommit SHAが入る。HEALTHCHECKは`/healthz`
 - `compose.yaml`: service `blog`、container `kitepon-blog`、image `kitepon-blog:${KITEPON_BLOG_TAG}`、LAN `192.168.1.2:18851`、Caddyと共有する外部network
-- `deploy/nginx.conf`: `/healthz`、`/blog`の相対転送、assetのcache
+- `deploy/nginx.conf`: `/healthz`、`/blog`の相対転送、assetのcache、`access_log off`（訪問者のアクセスログ無効・`error_log /dev/stderr warn`のみ）
 - `.github/workflows/validate.yml`: 検査だけ。本番には触らない
 
 入口の中身・状態ファイル（最後の成功の記録）・Caddyの設定はRootSitePromotionの所有で、このrepoでは上記の公開契約だけを参照する。
