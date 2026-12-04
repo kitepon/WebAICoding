@@ -232,11 +232,11 @@
     "pending": []
   },
   "login-billing-oss": {
-    "status": "posting",
-    "sourceKey": "login-billing-oss",
+    "status": "published",
+    "url": "https://dev.to/quolu/open-sourcing-login-billing-a-shared-login-and-billing-foundation-that-keeps-customer-data-off-n6k",
+    "id": 5183519,
     "canonicalUrl": "https://kitepon.dev/blog/post/login-billing-oss/",
-    "reservationToken": "47328774513:1",
-    "reservedAt": "2026-12-04T11:50:41.712Z"
+    "pending": []
   },
   "ol-remotewindow-release": {
     "status": "published",
