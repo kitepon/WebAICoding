@@ -265,11 +265,11 @@
     "canonicalUrl": "https://kitepon.dev/blog/post/pi5-server-monitor/"
   },
   "repopeek-repopatch-oss": {
-    "status": "posting",
-    "sourceKey": "repopeek-repopatch-oss",
+    "status": "published",
+    "url": "https://dev.to/quolu/open-sourcing-readwrite-separated-github-mcp-servers-repopeek-and-repopatch-for-safely-2lif",
+    "id": 5202292,
     "canonicalUrl": "https://kitepon.dev/blog/post/repopeek-repopatch-oss/",
-    "reservationToken": "47752397369:1",
-    "reservedAt": "2026-12-07T04:53:55.085Z"
+    "pending": []
   },
   "rpgdev-overlay": {
     "status": "published",
