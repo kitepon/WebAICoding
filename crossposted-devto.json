@@ -264,6 +264,13 @@
     "pending": [],
     "canonicalUrl": "https://kitepon.dev/blog/post/pi5-server-monitor/"
   },
+  "repopeek-repopatch-oss": {
+    "status": "posting",
+    "sourceKey": "repopeek-repopatch-oss",
+    "canonicalUrl": "https://kitepon.dev/blog/post/repopeek-repopatch-oss/",
+    "reservationToken": "47752397369:1",
+    "reservedAt": "2026-12-07T04:53:55.085Z"
+  },
   "rpgdev-overlay": {
     "status": "published",
     "url": "https://dev.to/quolu/i-love-watching-ai-work-so-much-that-i-turned-my-terminal-into-an-rpg-51jf",
