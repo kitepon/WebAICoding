@@ -8,12 +8,14 @@ on:
     paths-ignore:
       - 'books/**'
       - 'crossposted-devto.json'
+  # Every PR runs this job so main can require the `validate` check.
+  pull_request:
 
 permissions:
   contents: read
 
 concurrency:
-  group: content-validation
+  group: content-validation-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
