@@ -21,7 +21,7 @@
 
 ## 本番更新
 
-`main`の検査対象pathへのpushは`.github/workflows/validate.yml`の検証だけを起動し、自動デプロイはしない。
+`main`の検査対象pathへのpushと、すべてのpull requestは`.github/workflows/validate.yml`の検証（job `validate`）だけを起動し、自動デプロイはしない。`main`の保護ではこの`validate`を必須checkにする。
 本番は検証成功後、本番ホストで次の1本から更新する。手で`docker compose up`しない。
 
 ```bash
