@@ -94,7 +94,7 @@ Web管理画面はVercelにデプロイ。こっちはgit pushだけ。
 
 5年間、自分のギルドだけで動いていたBotが、今日からサービスとして公開された。
 
-**[AuctionBOT](https://web-quo-lu.vercel.app/)** — DiscordでギルドオークションをBotが全自動管理する。
+**[AuctionBOT](https://quo-labo.vercel.app/auctionbot)** — DiscordでギルドオークションをBotが全自動管理する。
 
 - `/setup` でチャンネルを自動作成、`/auction` でオークション開始
 - メンバーがリアクションで参加登録、数字を投稿して入札
