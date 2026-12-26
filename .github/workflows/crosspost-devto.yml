@@ -21,6 +21,10 @@ on:
         required: false
         type: boolean
         default: false
+      update_slug:
+        description: "既存dev.to記事の本文をdevto-overrides/<slug>.mdで更新するZenn slug"
+        required: false
+        default: ""
 
 permissions:
   contents: write # crossposted-devto.json のコミットに必要
@@ -51,8 +55,15 @@ jobs:
           node tools/validate-content.mjs
           node tools/zenn-sync/sync.mjs --check
 
+      - name: Update published dev.to article body from override
+        if: github.event.inputs.update_slug != ''
+        run: node .github/scripts/crosspost-devto.mjs --update-body
+        env:
+          DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
+          UPDATE_SLUG: ${{ github.event.inputs.update_slug }}
+
       - name: Check canonical refresh targets
-        if: inputs.refresh_canonical == true
+        if: inputs.refresh_canonical == true && github.event.inputs.update_slug == ''
         run: node .github/scripts/crosspost-devto.mjs --check-canonical
         env:
           DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
@@ -77,14 +88,14 @@ jobs:
           fi
 
       - name: Hide over-posted articles
-        if: inputs.refresh_canonical != true && github.event.inputs.hide_slugs != ''
+        if: inputs.refresh_canonical != true && github.event.inputs.update_slug == '' && github.event.inputs.hide_slugs != ''
         run: node .github/scripts/crosspost-devto.mjs --hide
         env:
           DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
           HIDE_SLUGS: ${{ github.event.inputs.hide_slugs }}
 
       - name: Persist hidden state
-        if: inputs.refresh_canonical != true && github.event.inputs.hide_slugs != ''
+        if: inputs.refresh_canonical != true && github.event.inputs.update_slug == '' && github.event.inputs.hide_slugs != ''
         run: |
           if [ -n "$(git status --porcelain crossposted-devto.json)" ]; then
             git config user.name "github-actions[bot]"
@@ -98,7 +109,7 @@ jobs:
 
       - name: Republish one hidden article
         id: republish
-        if: inputs.refresh_canonical != true && github.event.inputs.hide_slugs == ''
+        if: inputs.refresh_canonical != true && github.event.inputs.update_slug == '' && github.event.inputs.hide_slugs == ''
         run: node .github/scripts/crosspost-devto.mjs --republish
         env:
           DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
@@ -118,13 +129,13 @@ jobs:
 
       - name: Prepare reservation or recover previous posting
         id: prepare
-        if: inputs.refresh_canonical != true && github.event.inputs.hide_slugs == '' && steps.republish.outputs.republished != 'true'
+        if: inputs.refresh_canonical != true && github.event.inputs.hide_slugs == '' && steps.republish.outputs.republished != 'true' && github.event.inputs.update_slug == ''
         run: node .github/scripts/crosspost-devto.mjs --prepare
         env:
           DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
 
       - name: Persist reservation before external POST
-        if: inputs.refresh_canonical != true && github.event.inputs.hide_slugs == '' && steps.republish.outputs.republished != 'true'
+        if: inputs.refresh_canonical != true && github.event.inputs.hide_slugs == '' && steps.republish.outputs.republished != 'true' && github.event.inputs.update_slug == ''
         run: |
           if [ -n "$(git status --porcelain crossposted-devto.json)" ]; then
             git config user.name "github-actions[bot]"
@@ -143,13 +154,13 @@ jobs:
           DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
 
       - name: Fix one resolvable internal link set
-        if: inputs.refresh_canonical != true && github.event.inputs.hide_slugs == ''
+        if: inputs.refresh_canonical != true && github.event.inputs.update_slug == '' && github.event.inputs.hide_slugs == ''
         run: node .github/scripts/crosspost-devto.mjs --fix-links
         env:
           DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
 
       - name: Persist finalized crosspost state
-        if: inputs.refresh_canonical != true && github.event.inputs.hide_slugs == ''
+        if: inputs.refresh_canonical != true && github.event.inputs.update_slug == '' && github.event.inputs.hide_slugs == ''
         run: |
           if [ -n "$(git status --porcelain crossposted-devto.json)" ]; then
             git config user.name "github-actions[bot]"
