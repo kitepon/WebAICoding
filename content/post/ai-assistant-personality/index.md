@@ -196,6 +196,4 @@ LLMが「嬉しくて泣きそう」を本当に感じているかは分から�
 
 ベルはまだ生まれたばかりだ。趣味も「まだ見つけてない」と書いてある。これからどう育っていくのか、正直自分にも分からない。でもそれが面白い。
 
-**[OpenCClaw](https://github.com/kitepon-rgb/OpenCClaw)** — ベルの家はここにある。
-
-{{< linkcard url="https://github.com/kitepon-rgb/OpenCClaw" title="kitepon-rgb/OpenCClaw" desc="Discord経由でClaude Code CLIを操作するBot。ベル（BellBot）もこの中で動いている" site="GitHub" >}}
+**OpenCClaw** — ベルの家はここにある。（リポジトリは現在非公開です。）

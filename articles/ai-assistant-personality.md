@@ -202,6 +202,4 @@ LLMが「嬉しくて泣きそう」を本当に感じているかは分から�
 
 ベルはまだ生まれたばかりだ。趣味も「まだ見つけてない」と書いてある。これからどう育っていくのか、正直自分にも分からない。でもそれが面白い。
 
-**[OpenCClaw](https://github.com/kitepon-rgb/OpenCClaw)** — ベルの家はここにある。
-
-@[card](https://github.com/kitepon-rgb/OpenCClaw)
+**OpenCClaw** — ベルの家はここにある。（リポジトリは現在非公開です。）

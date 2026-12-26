@@ -177,11 +177,9 @@ Claudeはこの指示を受けて、自分で判断する。
 
 今は朝7時に天気と予定を教えてくれて、外出前に移動時間を逆算して運行情報付きで通知してくれて、メールの管理もしてくれる。もちろんツールの挙動を手直しした場面もあるが、基本はDiscordから「これ欲しい」と言って増えていった。
 
-こんなAI初心者のアイデアで当たり前かもしれないけど、**GitHubで公開しておきます**。
+こんなAI初心者のアイデアで当たり前かもしれないけど、公開当時は**GitHubで公開していました**。
 
-**[OpenCClaw](https://github.com/kitepon-rgb/OpenCClaw)** — Discord経由でClaude Code CLIを操作するBotシステム。
-
-{{< linkcard url="https://github.com/kitepon-rgb/OpenCClaw" title="OpenCClaw" desc="Discord経由でClaude Code CLIを操作するパーソナルAIアシスタント基盤。tools/ にファイルを置くだけでMCPツールが自動登録され、AIが自分で手足を増やせる。" site="GitHub" >}}
+**OpenCClaw** — Discord経由でClaude Code CLIを操作するBotシステム。（リポジトリは現在非公開です。）
 
 ちなみに同じ骨組みの上で雑談・記憶・秘書業務を担う相棒「ベル」もいて、Xで近況をつぶやいている。手足を増やしていった先に生まれた、もう一つの人格だ。
 
