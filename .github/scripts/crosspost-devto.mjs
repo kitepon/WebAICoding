@@ -683,6 +683,28 @@ async function fixupOne(apiKey) {
   console.log(`Updated internal links: ${zennSlug}`);
 }
 
+async function updateBodyFromOverride(apiKey) {
+  const slug = (process.env.UPDATE_SLUG || "").trim();
+  if (!slug || !/^[a-z0-9-]+$/.test(slug)) {
+    throw new Error("UPDATE_SLUG must be a valid slug");
+  }
+  const candidates = listLocalCandidates();
+  const state = loadState(candidates);
+  const entry = state[slug];
+  if (!entry || !entry.id) {
+    throw new Error(`Published dev.to entry not found for slug: ${slug}`);
+  }
+  const overridePath = path.join(__dirname, "devto-overrides", `${slug}.md`);
+  if (!fs.existsSync(overridePath)) {
+    throw new Error(`Override markdown not found: ${overridePath}`);
+  }
+  const body_markdown = fs.readFileSync(overridePath, "utf-8").trim();
+  if (!body_markdown) throw new Error("Override markdown is empty");
+  await sleep(WRITE_GAP_MS);
+  await devtoRequest("PUT", `${DEVTO_API}/${entry.id}`, { article: { body_markdown } }, apiKey);
+  console.log(`Updated dev.to body for ${slug} (id=${entry.id}) -> ${entry.url}`);
+}
+
 export async function main(argv = process.argv.slice(2)) {
   const mode = argv[0];
   const modes = [
@@ -693,6 +715,7 @@ export async function main(argv = process.argv.slice(2)) {
     "--republish",
     "--check-canonical",
     "--refresh-canonical",
+    "--update-body",
   ];
   if (!modes.includes(mode) || argv.length !== 1) {
     throw new Error(`使い方: ${modes.join(" | ")}`);
@@ -706,6 +729,7 @@ export async function main(argv = process.argv.slice(2)) {
   if (mode === "--republish") await republishOne(apiKey);
   if (mode === "--check-canonical") await checkCanonicalRefresh(apiKey);
   if (mode === "--refresh-canonical") await refreshCanonicalUrls(apiKey);
+  if (mode === "--update-body") await updateBodyFromOverride(apiKey);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
