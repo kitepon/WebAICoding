@@ -10,7 +10,9 @@ published: true
 この記事は [Claude Code 始めました](https://kitepon.dev/blog/) からの転載です。
 :::
 
-[BellTeam](https://kitepon.dev/products/bellteam/)のiPhone・iPad版を[App Store](https://apps.apple.com/jp/app/bellteam/id6816295589)で配信しています。10月19日にはバージョン1.0.1を公開しました。Mac版は審査中です。
+> **2026年12月 追記**：この記事は2026年10月公開時の記録です。現在、BellTeamのサーバー本体はMITライセンスのオープンソースとして公開しており、ブラウザ版Web UIは2026年11月22日に終了しました。クライアントはiPhone・iPad・Mac・Android・Windows・Linuxの6OS向けネイティブアプリへ移行しています（Mac版はApp Store審査中です）。公式アプリの通常利用は共通月額980円（税込・初回1か月無料）で、最新の仕様と入手先は[bellteam.kitepon.dev](https://bellteam.kitepon.dev/)にまとめています。
+
+[BellTeam](https://bellteam.kitepon.dev/)のiPhone・iPad版を[App Store](https://apps.apple.com/jp/app/bellteam/id6816295589)で配信しています。10月19日にはバージョン1.0.1を公開しました。Mac版は審査中です。
 
 BellTeamは、自分のマシンでAIのチームを持てるアプリです。私がこれまで作ってきた道具の集大成に近いものなので、今回は少し長めに書きます。前半で何ができるかを紹介して、後半で作った経緯と仕組みを書きます。
 
@@ -98,8 +100,8 @@ BellTeamのサーバーは、自分のマシンで動かします。DockerとCom
 
 同じマシンやLANからは、そのまま接続できます。外出先から使う時は、HTTPSとCloudflare Accessを設定します。設置の手順は[公開リポジトリ](https://github.com/kitepon/BellTeam)の[設置手順](https://github.com/kitepon/BellTeam/blob/main/docs/server-installation.md)にまとめています。起動したら最初に使うAIを選んで公式サイトで認証すると、案内役のメンバーが会話で初期設定を進めます。
 
-サーバーとWebアプリは無料です。Webからは、すべてのメンバーとの会話、メンバー同士の連絡、予定の実行を購読なしで使えます。
+**2026年12月時点の現行仕様**：サーバー本体はMITライセンスのオープンソースとして無料公開しています。なお、記事公開当時に提供していたブラウザ版Web UIは2026年11月22日に終了し、現在はiPhone・iPad・Mac・Android・Windows・Linuxの6OS向けネイティブアプリで接続する構成になっています（Mac版はApp Store審査中です）。
 
-iPhone・iPadアプリは、日本では月額300円の自動更新の購読です。アプリの入手、案内役との初期設定の会話、会話の閲覧と書き出しは無料です。初期設定が終わった後の普段の会話と、予定の作成・編集・手動実行に購読が要ります。AIサービスの料金とマシンの運用費は含まれません。
+公式ストア配信のネイティブアプリは、共通月額980円（税込・初回1か月無料）の自動更新購読1つで全6OSを共有できます。アプリの入手、案内役との初期設定の会話、会話の閲覧と書き出し、管理操作、およびソースからの自前ビルドは無料です。普段の会話と予定の作成・編集・手動実行に購読が要ります（AIサービスの料金とマシンの運用費は含まれません）。
 
-アプリの画面は今は日本語です。問い合わせは[サポート](https://bellteam-subscriptions.kitepon.workers.dev/support)にまとめています。
+最新情報は[BellTeam公式サイト](https://bellteam.kitepon.dev/)に、問い合わせ先は[サポート](https://kitepon.dev/support/)にまとめています。
