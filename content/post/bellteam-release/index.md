@@ -8,7 +8,7 @@ cover:
   image: "cover.png"
 ---
 
-> **2026年12月 追記**：この記事は2026年10月公開時の記録です。現在、BellTeamのサーバー本体はMITライセンスのオープンソースとして公開しており、ブラウザ版Web UIは2026年11月22日に終了しました。クライアントはiPhone・iPad・Mac・Android・Windows・Linuxの6OS向けネイティブアプリへ移行しています（Mac版はApp Store審査中です）。公式アプリの通常利用は共通月額980円（税込・初回1か月無料）で、最新の仕様と入手先は[bellteam.kitepon.dev](https://bellteam.kitepon.dev/)にまとめています。
+> **2026年12月 追記**：この記事は2026年10月公開時の記録です。現在、BellTeam本体のソースコードはGitHubで公開しており、ブラウザ版Web UIは2026年11月22日に終了しました。クライアントはiPhone・iPad・Mac・Android・Windows・Linuxの6OS向けネイティブアプリへ移行しています（Mac版はApp Store審査中です）。公式アプリの通常利用は共通月額980円（税込・初回1か月無料）で、最新の仕様と入手先は[bellteam.kitepon.dev](https://bellteam.kitepon.dev/)にまとめています。
 
 [BellTeam](https://bellteam.kitepon.dev/)のiPhone・iPad版を[App Store](https://apps.apple.com/jp/app/bellteam/id6816295589)で配信しています。10月19日にはバージョン1.0.1を公開しました。Mac版は審査中です。
 
@@ -96,7 +96,7 @@ BellTeamのサーバーは、自分のマシンで動かします。DockerとCom
 
 同じマシンやLANからは、そのまま接続できます。外出先から使う時は、HTTPSとCloudflare Accessを設定します。設置の手順は[公開リポジトリ](https://github.com/kitepon/BellTeam)の[設置手順](https://github.com/kitepon/BellTeam/blob/main/docs/server-installation.md)にまとめています。起動したら最初に使うAIを選んで公式サイトで認証すると、案内役のメンバーが会話で初期設定を進めます。
 
-**2026年12月時点の現行仕様**：サーバー本体はMITライセンスのオープンソースとして無料公開しています。なお、記事公開当時に提供していたブラウザ版Web UIは2026年11月22日に終了し、現在はiPhone・iPad・Mac・Android・Windows・Linuxの6OS向けネイティブアプリで接続する構成になっています（Mac版はApp Store審査中です）。
+**2026年12月時点の現行仕様**：BellTeam本体のソースコードはMITライセンスです。サーバーに同梱するLatticeはPolyForm Noncommercial 1.0.0で、非商用の利用は無料です。BellTeamの購読中は、BellTeamの一部として業務にも使えます。それ以外の商用利用には別途ライセンスが必要です。なお、記事公開当時に提供していたブラウザ版Web UIは2026年11月22日に終了し、現在はiPhone・iPad・Mac・Android・Windows・Linuxの6OS向けネイティブアプリで接続する構成になっています（Mac版はApp Store審査中です）。
 
 公式ストア配信のネイティブアプリは、共通月額980円（税込・初回1か月無料）の自動更新購読1つで全6OSを共有できます。アプリの入手、案内役との初期設定の会話、会話の閲覧と書き出し、管理操作、およびソースからの自前ビルドは無料です。普段の会話と予定の作成・編集・手動実行に購読が要ります（AIサービスの料金とマシンの運用費は含まれません）。
 
