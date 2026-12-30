@@ -1,0 +1,11 @@
+{
+  "title": "How Claude Code knows when Codex has finished",
+  "description": "When Claude Code hands work to Codex, nothing tells it when the work is done. How aiterm-mcp detects the finish and delivers the answer, and how to set it up.",
+  "tags": [
+    "claudecode",
+    "codex",
+    "mcp",
+    "opensource"
+  ],
+  "main_image": "https://kitepon.dev/blog/post/aiterm-codex-done/cover-en.png"
+}
