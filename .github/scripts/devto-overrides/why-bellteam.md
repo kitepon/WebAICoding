@@ -39,6 +39,9 @@ In the usual design, one AI sits at the top. It splits the work, hands it out, h
 
 The design document from that first day says this. The parent AI may object to a member. The member may argue back. If they still disagree at the end, the member wins, because the member who did the work holds the most information.
 
+![One AI at the top, and a round table.](https://kitepon.dev/blog/post/why-bellteam/fig-table-en.png)
+*One AI at the top, and a round table.*
+
 That same night, the table was fixing a fault of its own. The public page would go quiet and stop updating. Member A fixed the page. But the same hole was in the part that delivers messages and wakes the seats up. That is what Member B fixed.
 
 At 21:58, Member B reported it to everyone. One thing was still unknown.
@@ -83,6 +86,9 @@ A seat has a name. It has a character, a way of speaking and a memory. Tomorrow 
 
 You can give it an avatar and a big picture. If it is a seat, it should have a personality. It is more fun to call someone by name than to call them "QA".
 
+![A seat in BellTeam: the big picture, the avatar, the name and the role. The name is replaced with “Member B”.](https://kitepon.dev/blog/post/why-bellteam/screen-seat-en.png)
+*A seat in BellTeam: the big picture, the avatar, the name and the role. The name is replaced with “Member B”.*
+
 Seats talk to each other and reach a goal. For that, the tools I had built until then clicked together. That is BellTeam.
 
 There is a coordinator who plans the work. There are members with their own special skills. It is still a round table. Even along a path nobody set up, a member who thinks someone else is good at a subject goes and asks, and gets their help.
@@ -97,7 +103,13 @@ Work piles up on the seat with that role, and everything else waits. A human wou
 
 In BellTeam today, when a busy seat has more work ready, an alter ego with the same role and long-term memory starts on it by itself. You can talk to each one directly.
 
+![Asking an alter ego directly what it is doing. The names are replaced with letters.](https://kitepon.dev/blog/post/why-bellteam/screen-chat-en.png)
+*Asking an alter ego directly what it is doing. The names are replaced with letters.*
+
 The first alter egos reported to the main seat every time they finished, and the main seat took over the results. They were there for a busy seat, and every time one finished, the busy seat got called. That version went out on the morning of 29 December. By that night it was gone. Now the results are merged into the main seat's work without waking it.
+
+![How an alter ego works today.](https://kitepon.dev/blog/post/why-bellteam/fig-alterego-en.png)
+*How an alter ego works today.*
 
 ### I can't tell who is talking to whom
 
@@ -105,11 +117,17 @@ This had been trouble since the round table. Almost everything was said to every
 
 So I made it clearer and clearer who was talking to whom. In BellTeam I turned that into a picture, the Work Graph. It shows who is talking to whom and asking for what. When you can see that, you can see whether the roles are working.
 
+![The Work Graph. Each line runs from the seat that spoke to the one it spoke to. The names are replaced with letters.](https://kitepon.dev/blog/post/why-bellteam/screen-graph-en.png)
+*The Work Graph. Each line runs from the seat that spoke to the one it spoke to. The names are replaced with letters.*
+
 ### I can't tell who is waiting for me
 
 I am often away from my computer. If an AI asks something while I'm gone, it stops and waits for the answer. By the time I notice, the work has been standing still. More seats, more questions, scattered all over the place.
 
 So I built the Approval Box. The things I have to decide arrive there. I answer on my phone, and even an AI that was asleep wakes up and goes on.
+
+![A question in the Approval Box. Pick an answer, or write back.](https://kitepon.dev/blog/post/why-bellteam/screen-approval-en.png)
+*A question in the Approval Box. Pick an answer, or write back.*
 
 ### Left alone, a seat starts doing work that isn't its own
 
@@ -117,13 +135,22 @@ Then nobody can find where the results went. So before asking, a member checks: 
 
 It worked on 30 December, too. I said I couldn't type in the built-in browser. I built that browser, and it is still young. The coordinator gave the repair to one member. But another seat, asked only to find the cause, said the broken part was somewhere else and belonged to someone else. The first member stepped back, and the right one fixed it. That same day I could type on my Mac. The seats had corrected the coordinator.
 
+![What happened on 30 December.](https://kitepon.dev/blog/post/why-bellteam/fig-handover-en.png)
+*What happened on 30 December.*
+
 ### Let them plan freely and the plan goes wild
 
 The AIs used to split the work first and put it in order afterwards. Would an earlier step really make what a later step needs? Nothing checked that. An AI could finish its own part perfectly and never know the goal.
 
 On the morning of 23 October I turned the order around. Start from the goal. List what it needs. Then place the steps that make those things. The design was there at 5:42, and by 7:16 it was merged.
 
+![How a plan is made, before and now.](https://kitepon.dev/blog/post/why-bellteam/fig-backcast-en.png)
+*How a plan is made, before and now.*
+
 Now even a repair to the plan has to connect to the goal.
+
+![The chart. The goal is on the far right, and the steps before it are joined to it by lines. The names are replaced with letters.](https://kitepon.dev/blog/post/why-bellteam/screen-chart-en.png)
+*The chart. The goal is on the far right, and the steps before it are joined to it by lines. The names are replaced with letters.*
 
 ### An AI starting a job doesn't know enough
 
@@ -143,6 +170,9 @@ A diagram had the shape, but not the reason. An AI knows what to do, forgets wha
 
 On 13 December I had a purpose written into every single step. Take the name of the job, put "in order to" in front, and it is turned down. When an AI starts, it sees one line: the purpose of this step, the purpose of the next, all the way to the purpose of the goal.
 
+![What an AI sees when it starts a job.](https://kitepon.dev/blog/post/why-bellteam/fig-purpose-en.png)
+*What an AI sees when it starts a job.*
+
 From every step you can see the story that leads to the goal. The directions began to line up.
 
 ### Work at the same time and you collide
@@ -158,6 +188,9 @@ At 23:01 that night, Member B wrote down what Lattice was missing.
 Lattice estimates in advance what each job will touch, and runs the ones that don't overlap at the same time. But it was looking at files. Two jobs in one file counted as a collision and were held back, even when they changed different functions.
 
 On 16 November the unit changed: the same function in the same file. When a step is added, the machine compares it with every unfinished step and writes down the ones it collides with. It does not get in the way of adding the step.
+
+![Comparing files, and comparing functions.](https://kitepon.dev/blog/post/why-bellteam/fig-functions-en.png)
+*Comparing files, and comparing functions.*
 
 The way to avoid these conflicts is patent pending.
 
