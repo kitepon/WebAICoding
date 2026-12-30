@@ -23,6 +23,8 @@ import {
 } from "../validate-content.mjs";
 import {
   buildPayload,
+  buildPreparedPayload,
+  hasPreparedPost,
   canonicalRefreshTargets,
   canonicalMatches,
   canonicalUrlFor,
@@ -469,4 +471,27 @@ test("生成HTMLの見出し階層の飛びを検出する", () => {
     { from: 1, to: 3 },
     { from: 2, to: 4 },
   ]);
+});
+
+test("用意した英語はmdとjsonから投稿内容になり、毎日のrunは選ばない", async () => {
+  const { article } = buildPreparedPayload("why-bellteam");
+  const body = fs.readFileSync(path.join(repoRoot, ".github/scripts/devto-overrides/why-bellteam.md"), "utf8");
+  assert.equal(article.body_markdown, `${body.trim()}\n`);
+  assert.equal(article.title, "I always wanted AIs to talk to each other");
+  assert.equal(article.canonical_url, "https://kitepon.dev/blog/post/why-bellteam/");
+  assert.equal(article.tags.length, 4);
+  assert.equal(hasPreparedPost("bellteam-release"), false);
+  const result = await selectTarget(
+    [{ zennSlug: "why-bellteam" }],
+    {},
+    async () => assert.fail("Zennを読まない"),
+    { gapMs: 0 },
+  );
+  assert.equal(result.target, null);
+});
+
+test("post_slugのrunは予約をpushしてから用意した英語を送る", () => {
+  const workflow = fs.readFileSync(path.join(repoRoot, ".github/workflows/crosspost-devto.yml"), "utf8");
+  assert.match(workflow, /POST_SLUG: \$\{\{ github\.event\.inputs\.post_slug \}\}/);
+  assert.match(workflow, /hide_slugs == '' && github\.event\.inputs\.post_slug == ''/);
 });

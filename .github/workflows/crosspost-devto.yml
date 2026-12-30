@@ -21,6 +21,10 @@ on:
         required: false
         type: boolean
         default: false
+      post_slug:
+        description: "用意した英語(devto-overrides/<slug>.md と .json)で新規投稿するZenn slug"
+        required: false
+        default: ""
       update_slug:
         description: "既存dev.to記事の本文をdevto-overrides/<slug>.mdで更新するZenn slug"
         required: false
@@ -109,7 +113,7 @@ jobs:
 
       - name: Republish one hidden article
         id: republish
-        if: inputs.refresh_canonical != true && github.event.inputs.update_slug == '' && github.event.inputs.hide_slugs == ''
+        if: inputs.refresh_canonical != true && github.event.inputs.update_slug == '' && github.event.inputs.hide_slugs == '' && github.event.inputs.post_slug == ''
         run: node .github/scripts/crosspost-devto.mjs --republish
         env:
           DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
@@ -133,6 +137,7 @@ jobs:
         run: node .github/scripts/crosspost-devto.mjs --prepare
         env:
           DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
+          POST_SLUG: ${{ github.event.inputs.post_slug }}
 
       - name: Persist reservation before external POST
         if: inputs.refresh_canonical != true && github.event.inputs.hide_slugs == '' && steps.republish.outputs.republished != 'true' && github.event.inputs.update_slug == ''
