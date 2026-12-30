@@ -16,21 +16,9 @@ aiterm-mcp keeps one terminal open. Claude Code connects over SSH once. After th
 
 ![Before, every command opened a new connection. Now it connects once and stays connected.](https://kitepon.dev/blog/post/aiterm-codex-done/ssh-en.png)
 
-## I wanted Codex to help Claude Code
-
-A terminal that stays open can also run tools you talk to. Codex is one of them. Claude Code can start Codex in its own terminal and give it work.
-
-In June I was building [rpgdev](https://github.com/kitepon/rpgdev), an app that shows an AI's work as an RPG battle. I wanted Claude Code to write the program, and Codex to make the art and the music.
-
-Put two AIs side by side, and I end up between them, sorting the work. "That one is for Codex." "Give that back to Claude."
-
-So I put Codex under Claude Code. Claude Code asks it to draw an enemy, takes the picture and builds it into the game. I said "make rpgdev", and could just watch.
-
-![An enemy Codex drew because Claude Code asked for it.](https://kitepon.dev/blog/post/aiterm-codex-done/boss.png)
-
-Today Claude Code can hand work to Grok, Cursor and Antigravity the same way.
-
 ## I made the answer come back
+
+For the other AI, the one working under Claude Code, I picked Codex. Claude Code starts it in a terminal that stays open and gives it work.
 
 When Codex finishes, it prints the answer on its own screen. Claude Code, which asked for it, doesn't notice. Either a person had to say "it's done", or Claude Code had to go back and read that screen again and again.
 

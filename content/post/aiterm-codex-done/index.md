@@ -26,21 +26,9 @@ aiterm-mcpは、端末を1つ開いたままにする。SSHでつなぐのは最
 
 ![前は、コマンドを1つ打つたびにつなぎ直していた。今は、1回つないだら、そのまま使える。](ssh.png)
 
-## Codexに、Claude Codeを手伝ってほしかった
-
-開いたままの端末では、会話しながら使う道具も動く。Codexもその1つだ。Claude Codeが自分の端末でCodexを起動して、仕事を頼める。
-
-6月に、[rpgdev](https://github.com/kitepon/rpgdev)というものを作っていた。AIの作業を、RPGの戦闘画面にして見せるアプリだ。プログラムはClaude Codeに書かせて、絵や曲はCodexに作らせたかった。
-
-2つのAIを横に並べると、俺が間に立って「それはCodexの担当」「そこはClaudeに戻して」と振り分けることになる。
-
-それで、CodexをClaude Codeの下に置いた。Claude Codeが「この敵の絵を描け」と頼み、できた絵を受け取ってゲームに組み込む。俺は「rpgdev作って」と言って、あとは眺めていればよくなった。
-
-![Claude Codeに頼まれて、Codexが描いた敵。](boss.png)
-
-今は、Grok、Cursor、Antigravityにも同じように頼める。
-
 ## 終わったら、答えが届くようにした
+
+もう1つの、Claude Codeの下で働く別のAIは、Codexにした。Claude Codeが、開いたままの端末でCodexを起動して、仕事を頼む。
 
 Codexは仕事を終えると、自分の画面に答えを出す。頼んだClaude Codeは、終わったことに気づかない。人が「終わったよ」と教えるか、Claude Codeが何度も画面を見に行く必要があった。
 
