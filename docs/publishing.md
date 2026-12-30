@@ -78,6 +78,8 @@ node tools/zenn-sync/sync.mjs --check
 
 新記事では、先にZennファイルへ`title`、`emoji`、`type`、`topics`、`published`を用意する。slugは12〜50字にする。ブログslugとの差異は共有manifestで管理する。
 
+Zenn版のkitepon.devリンクに`utm_source=zenn&utm_medium=article&utm_campaign=…`を付ける記事は、`tools/article-manifest.mjs`の`ZENN_CAMPAIGNS`へ「ブログslug: campaign」を1行足してから同期する（ブログ版は変わらない）。
+
 同期後は対象記事の差分だけを確認し、対象外記事を巻き込まない。
 
 ## 5. 公開前検査
