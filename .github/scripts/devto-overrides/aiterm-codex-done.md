@@ -47,6 +47,8 @@ To give Codex a job, ask it this:
 
 > Use aiterm to start Codex and have it sum up this folder's README in three lines. Show me the answer when it arrives.
 
+![The real screen. Nothing was typed after the request. Codex's answer arrived at "Stop hook feedback".](https://kitepon.dev/blog/post/aiterm-codex-done/try-en.png)
+
 Automatic replies work with Claude Code running in a terminal, version 2.1.259 or later. They don't reach Claude Desktop chats or the web version.
 
 aiterm-mcp is free to use. There is more on [the Aiterm page](https://kitepon.dev/en/products/aiterm/?utm_source=devto&utm_medium=article&utm_campaign=20261230-aiterm-article).

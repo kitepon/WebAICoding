@@ -61,6 +61,9 @@ Codexに任せるなら、こう頼む。
 
 > aitermでCodexを起動して、このフォルダのREADMEを3行にまとめてもらって。答えが届いたら見せて。
 
+![実際に頼んだ画面。頼んだ後は何も打っていない。「Stop hook feedback」のところで、Codexの答えが届いた。](https://kitepon.dev/blog/post/aiterm-codex-done/try.png)
+*実際に頼んだ画面。頼んだ後は何も打っていない。「Stop hook feedback」のところで、Codexの答えが届いた。*
+
 答えが自動で届くのは、端末で動かすClaude Codeの2.1.259以上だ。Claude Desktopのチャットと、Web版では届かない。
 
 aiterm-mcpは無料で使える。くわしいことは、[Aitermのページ](https://kitepon.dev/products/aiterm/?utm_source=zenn&utm_medium=article&utm_campaign=20261230-aiterm-article)に書いてある。

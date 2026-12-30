@@ -1,7 +1,7 @@
 ---
 title: "Claude Codeに、切れないSSHとCodexを持たせたかった"
-date: 2026-12-30T21:00:00+09:00
-draft: true
+date: 2026-12-31T07:42:00+09:00
+draft: false
 description: "つないだまま使えるSSHと、Claude Codeの下で働く別のAIが欲しかった。端末を1つ持たせて、両方できるようにした。aiterm-mcpを作った理由と、今の使い方を書く。"
 tags: ["Claude Code", "Codex", "SSH", "MCP", "OSS"]
 cover:
@@ -56,6 +56,8 @@ SSHを使うなら、こう頼む。
 Codexに任せるなら、こう頼む。
 
 > aitermでCodexを起動して、このフォルダのREADMEを3行にまとめてもらって。答えが届いたら見せて。
+
+![実際に頼んだ画面。頼んだ後は何も打っていない。「Stop hook feedback」のところで、Codexの答えが届いた。](try.png)
 
 答えが自動で届くのは、端末で動かすClaude Codeの2.1.259以上だ。Claude Desktopのチャットと、Web版では届かない。
 
