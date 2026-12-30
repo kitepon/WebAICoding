@@ -3,11 +3,9 @@ name: Validate Hugo content
 on:
   push:
     branches: [main]
-    # dev.toの状態台帳だけのbot commitでは再ビルドしない。
     # articles/・同期/転載スクリプトの変更は検査対象に含める。
     paths-ignore:
       - 'books/**'
-      - 'crossposted-devto.json'
   # Every PR runs this job so main can require the `validate` check.
   pull_request:
 

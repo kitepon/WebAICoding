@@ -26,3 +26,5 @@ memory/
 .playwright-mcp/
 tools/cover/node_modules/
 node_modules/
+# dev.to台帳の正本はdevto-ledger branch（.github/scripts/ledger.sh）
+crossposted-devto.json
