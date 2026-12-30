@@ -316,6 +316,14 @@
     "canonicalUrl": "https://kitepon.dev/blog/post/what-is-ci/",
     "pending": []
   },
+  "why-bellteam": {
+    "status": "posting",
+    "sourceKey": "why-bellteam",
+    "canonicalUrl": "https://kitepon.dev/blog/post/why-bellteam/",
+    "reservationToken": "52731896571:1",
+    "reservedAt": "2026-12-30T10:34:49.439Z",
+    "source": "override"
+  },
   "wsl2-late-discovery": {
     "url": "https://dev.to/quolu/i-used-claude-code-for-2-months-without-knowing-about-wsl2-2c4c",
     "id": 3869540,
