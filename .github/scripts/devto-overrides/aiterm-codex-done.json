@@ -1,6 +1,6 @@
 {
-  "title": "You don't have to watch the work you gave to an AI",
-  "description": "When Claude Code hands a job to Codex, it can't tell when the job is done, so somebody keeps watch. With aiterm-mcp, the answer comes back by itself.",
+  "title": "I wanted Claude Code to have SSH that stays open, and Codex",
+  "description": "I wanted SSH that stays connected and another AI working under Claude Code. One terminal gave me both. Why I made aiterm-mcp, and how to use it.",
   "tags": [
     "claudecode",
     "codex",
