@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
+import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import {
@@ -451,6 +452,15 @@ test("台帳は1回のrunで何度saveしてもdevto-ledgerへ順に積まれる
     assert.equal(git(origin, "rev-list", "--count", "devto-ledger"), "4");
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// GitHubはworkflowがYAMLとして壊れていてもPRの検査を落とさないので、ここで落とす。
+test("全workflowがYAMLとして読める", () => {
+  const { parse } = createRequire(path.join(repoRoot, ".github/scripts/package.json"))("yaml");
+  const dir = path.join(repoRoot, ".github/workflows");
+  for (const name of fs.readdirSync(dir)) {
+    assert.doesNotThrow(() => parse(fs.readFileSync(path.join(dir, name), "utf8")), name);
   }
 });
 
