@@ -24,6 +24,11 @@ if (Object.keys(ZENN_TO_BLOG_SLUG).length !== Object.keys(BLOG_TO_ZENN_SLUG).len
   throw new Error("article manifestに重複するZenn slugがある");
 }
 
+// Blog slug -> utm_campaign for the kitepon.dev links of its Zenn copy. The entry may precede the post.
+export const ZENN_CAMPAIGNS = Object.freeze({
+  "aiterm-codex-done": "20261230-aiterm-article",
+});
+
 export function toZennSlug(blogSlug) {
   return BLOG_TO_ZENN_SLUG[blogSlug] || blogSlug;
 }

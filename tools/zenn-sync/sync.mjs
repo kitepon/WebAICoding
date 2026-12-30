@@ -11,7 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { BLOG_TO_ZENN_SLUG, toZennSlug } from "../article-manifest.mjs";
+import { BLOG_TO_ZENN_SLUG, ZENN_CAMPAIGNS, toZennSlug } from "../article-manifest.mjs";
 
 const BLOG_BASE = "https://kitepon.dev/blog";
 const BANNER =
@@ -140,6 +140,30 @@ export function convertBody(body, blogSlug) {
   return transformOutsideFences(body, (block) => convertPlainBlock(block, blogSlug));
 }
 
+// Adds the campaign to every kitepon.dev page link; files, code and other sites stay as they are.
+export function tagLinks(text, campaign) {
+  if (!campaign) return text;
+  const tag = (link) => {
+    const [, address, tail] = link.match(/^(.*?)([.,;:!?]*)$/);
+    const url = new URL(address);
+    if (/\.(png|jpe?g|gif|webp|avif|svg|mp4)$/i.test(url.pathname)) return link;
+    url.searchParams.set("utm_source", "zenn");
+    url.searchParams.set("utm_medium", "article");
+    url.searchParams.set("utm_campaign", campaign);
+    return url.href + tail;
+  };
+  return transformOutsideFences(text, (block) =>
+    block
+      .split(/(`+[^`\n]*`+)/)
+      .map((part, index) =>
+        index % 2
+          ? part
+          : part.replace(/https?:\/\/(?:[a-z0-9-]+\.)*kitepon\.dev(?![a-z0-9.-]*[a-z0-9-])[\w\-.~:/?#@!$&*+,;=%]*/g, tag),
+      )
+      .join(""),
+  );
+}
+
 function listBlogSlugs() {
   return fs
     .readdirSync(POST_DIR, { withFileTypes: true })
@@ -198,7 +222,8 @@ function prepareOutputs(mapping) {
     const zenn = splitFrontmatter(zennText, `articles/${zennSlug}.md`);
     validateZennFrontmatter(zenn.raw, zennSlug, `articles/${zennSlug}.md`);
     const converted = convertBody(hugo.body, blogSlug).trim();
-    const expected = `${zenn.fmBlock}\n\n${BANNER}\n\n${converted}\n`;
+    const body = tagLinks(`${BANNER}\n\n${converted}`, ZENN_CAMPAIGNS[blogSlug]);
+    const expected = `${zenn.fmBlock}\n\n${body}\n`;
     return { blogSlug, zennSlug, zennPath, current: zennText, expected };
   });
 }

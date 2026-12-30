@@ -14,6 +14,7 @@ import {
 import {
   convertBody,
   parseArgs,
+  tagLinks,
   validateZennFrontmatter,
 } from "../zenn-sync/sync.mjs";
 import {
@@ -62,6 +63,34 @@ test("共有manifestは8件の差異を双方向に解決する", () => {
     zennTranslationUrlFor("bughub-aggregation"),
     "https://zenn.dev/kitepon/articles/bughub-aggregation?locale=en",
   );
+});
+
+test("campaignを持つ記事はkitepon.devのページリンクだけに計測タグを付ける", () => {
+  const untouched = [
+    "![図](https://kitepon.dev/blog/post/x/figure.png)",
+    "`https://kitepon.dev/inline`",
+    "```",
+    "https://kitepon.dev/fenced",
+    "```",
+    "https://example.com/?u=1 https://kitepon.dev.example.com/ https://github.com/kitepon/aiterm",
+  ].join("\n");
+  const tags = "utm_source=zenn&utm_medium=article&utm_campaign=c1";
+  const input = [
+    "[転載元](https://kitepon.dev/blog/) [製品](https://kitepon.dev/products/aiterm/#install)",
+    "@[card](https://bellteam.kitepon.dev)",
+    "詳しくはhttps://kitepon.dev/support/?a=1。末尾 https://kitepon.dev.",
+    untouched,
+  ].join("\n");
+  assert.equal(
+    tagLinks(input, "c1"),
+    [
+      `[転載元](https://kitepon.dev/blog/?${tags}) [製品](https://kitepon.dev/products/aiterm/?${tags}#install)`,
+      `@[card](https://bellteam.kitepon.dev/?${tags})`,
+      `詳しくはhttps://kitepon.dev/support/?a=1&${tags}。末尾 https://kitepon.dev/?${tags}.`,
+      untouched,
+    ].join("\n"),
+  );
+  assert.equal(tagLinks(input, undefined), input);
 });
 
 test("Zenn変換は本文だけを変換しコードフェンスを保存する", () => {
