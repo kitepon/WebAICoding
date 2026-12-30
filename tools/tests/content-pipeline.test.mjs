@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import {
   BLOG_TO_ZENN_SLUG,
@@ -23,6 +25,8 @@ import {
 } from "../validate-content.mjs";
 import {
   buildPayload,
+  buildPreparedPayload,
+  hasPreparedPost,
   canonicalRefreshTargets,
   canonicalMatches,
   canonicalUrlFor,
@@ -383,6 +387,39 @@ test("workflowは再公開した日に新規転載を行わない", () => {
   assert.ok(crosspost.indexOf("--republish") < crosspost.indexOf("--prepare"));
 });
 
+test("posting予約が残るrepublishは失敗せず--prepareへ進ませる", () => {
+  const copy = fs.mkdtempSync(path.join(os.tmpdir(), "devto-republish-"));
+  try {
+    fs.cpSync(repoRoot, copy, {
+      recursive: true,
+      filter: (source) => !["node_modules", ".git"].includes(path.basename(source)),
+    });
+    fs.symlinkSync(
+      path.join(repoRoot, ".github/scripts/node_modules"),
+      path.join(copy, ".github/scripts/node_modules"),
+    );
+    const ledger = path.join(copy, "crossposted-devto.json");
+    const state = JSON.parse(fs.readFileSync(ledger, "utf8"));
+    const slug = Object.keys(state)[0];
+    state[slug] = {
+      status: "posting",
+      sourceKey: slug,
+      canonicalUrl: "https://example.com/one",
+      reservationToken: "run:1",
+    };
+    const before = JSON.stringify(state);
+    fs.writeFileSync(ledger, before);
+    const output = path.join(copy, "output");
+    execFileSync(process.execPath, [path.join(copy, ".github/scripts/crosspost-devto.mjs"), "--republish"], {
+      env: { ...process.env, DEVTO_API_KEY: "unused", GITHUB_OUTPUT: output },
+    });
+    assert.equal(fs.readFileSync(output, "utf8"), "republished=false\n");
+    assert.equal(fs.readFileSync(ledger, "utf8"), before);
+  } finally {
+    fs.rmSync(copy, { recursive: true, force: true });
+  }
+});
+
 test("Hugo frontmatterは未来の公開日を拒否する", () => {
   const text = [
     "---",
@@ -469,4 +506,27 @@ test("生成HTMLの見出し階層の飛びを検出する", () => {
     { from: 1, to: 3 },
     { from: 2, to: 4 },
   ]);
+});
+
+test("用意した英語はmdとjsonから投稿内容になり、毎日のrunは選ばない", async () => {
+  const { article } = buildPreparedPayload("why-bellteam");
+  const body = fs.readFileSync(path.join(repoRoot, ".github/scripts/devto-overrides/why-bellteam.md"), "utf8");
+  assert.equal(article.body_markdown, `${body.trim()}\n`);
+  assert.equal(article.title, "I always wanted AIs to talk to each other");
+  assert.equal(article.canonical_url, "https://kitepon.dev/blog/post/why-bellteam/");
+  assert.equal(article.tags.length, 4);
+  assert.equal(hasPreparedPost("bellteam-release"), false);
+  const result = await selectTarget(
+    [{ zennSlug: "why-bellteam" }],
+    {},
+    async () => assert.fail("Zennを読まない"),
+    { gapMs: 0 },
+  );
+  assert.equal(result.target, null);
+});
+
+test("post_slugのrunは予約をpushしてから用意した英語を送る", () => {
+  const workflow = fs.readFileSync(path.join(repoRoot, ".github/workflows/crosspost-devto.yml"), "utf8");
+  assert.match(workflow, /POST_SLUG: \$\{\{ github\.event\.inputs\.post_slug \}\}/);
+  assert.match(workflow, /hide_slugs == '' && github\.event\.inputs\.post_slug == ''/);
 });

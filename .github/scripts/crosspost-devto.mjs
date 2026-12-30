@@ -25,6 +25,7 @@ const REPO_ROOT = path.resolve(__dirname, "../..");
 const POST_DIR = path.join(REPO_ROOT, "content", "post");
 const ARTICLES_DIR = path.join(REPO_ROOT, "articles");
 const STATE_FILE = path.join(REPO_ROOT, "crossposted-devto.json");
+const OVERRIDE_DIR = path.join(__dirname, "devto-overrides");
 
 const INTERNAL_LINK_RE =
   /\]\(https:\/\/(?:kitepon-rgb\.github\.io\/WebAICoding|blog\.kitepon\.dev|kitepon\.dev\/blog)\/post\/([a-z0-9-]+)\/(#[^)]+)?\)/g;
@@ -140,6 +141,34 @@ export function buildPayload(article, topics, state, canonicalUrl) {
   };
   if (canonicalUrl) payload.canonical_url = canonicalUrl;
   return { article: payload };
+}
+
+// <slug>.jsonがある記事は、用意した英語(<slug>.md)を手動runで投稿する。Zenn英訳は使わない。
+export function hasPreparedPost(zennSlug) {
+  return fs.existsSync(path.join(OVERRIDE_DIR, `${zennSlug}.json`));
+}
+
+export function buildPreparedPayload(zennSlug) {
+  const meta = readJsonStrict(path.join(OVERRIDE_DIR, `${zennSlug}.json`), `${zennSlug}.json`);
+  for (const key of ["title", "description", "main_image"]) {
+    if (typeof meta[key] !== "string" || !meta[key]) throw new Error(`${zennSlug}.json: ${key}が無い`);
+  }
+  if (!Array.isArray(meta.tags) || meta.tags.length < 1 || meta.tags.length > 4) {
+    throw new Error(`${zennSlug}.json: tagsは1〜4件`);
+  }
+  const body = fs.readFileSync(path.join(OVERRIDE_DIR, `${zennSlug}.md`), "utf8").trim();
+  if (!body) throw new Error(`${zennSlug}.md: 本文が空`);
+  return {
+    article: {
+      title: meta.title,
+      body_markdown: `${body}\n`,
+      published: true,
+      tags: meta.tags,
+      description: meta.description,
+      main_image: meta.main_image,
+      canonical_url: canonicalUrlFor(zennSlug),
+    },
+  };
 }
 
 function readJsonStrict(file, label) {
@@ -314,7 +343,7 @@ export async function selectTarget(
 ) {
   const skipped = [];
   for (const item of candidates) {
-    if (state[item.zennSlug]) continue;
+    if (state[item.zennSlug] || hasPreparedPost(item.zennSlug)) continue;
     if (skipped.length > 0 && gapMs > 0) await sleep(gapMs);
     let article;
     try {
@@ -478,6 +507,26 @@ function publishedEntry(remote, pending, canonicalUrl) {
   };
 }
 
+// 用意した英語はそのまま出すので、pendingは持たず--fix-linksの対象にしない。
+function preparedEntry(remote, canonicalUrl) {
+  return { ...publishedEntry(remote, [], canonicalUrl), source: "override" };
+}
+
+function reserve(state, zennSlug, extra = {}) {
+  state[zennSlug] = {
+    status: "posting",
+    sourceKey: zennSlug,
+    canonicalUrl: canonicalUrlFor(zennSlug),
+    reservationToken: reservationToken(),
+    reservedAt: new Date().toISOString(),
+    ...extra,
+  };
+  saveState(state);
+  setOutput("created", "true");
+  setOutput("slug", zennSlug);
+  console.log(`Reserved ${zennSlug}; commit and push this state before POST.`);
+}
+
 function setOutput(name, value) {
   if (process.env.GITHUB_OUTPUT) {
     fs.appendFileSync(process.env.GITHUB_OUTPUT, `${name}=${value}\n`);
@@ -495,6 +544,12 @@ async function recoverPosting(state, posting, apiKey) {
   const [zennSlug, reservation] = posting;
   const matches = canonicalMatches(await fetchMyArticles(apiKey), reservation.canonicalUrl);
   const remote = requireSingleCanonicalMatch(matches, zennSlug);
+  if (reservation.source === "override") {
+    state[zennSlug] = preparedEntry(remote, reservation.canonicalUrl);
+    saveState(state);
+    console.log(`Recovered ${zennSlug} -> ${remote.url}`);
+    return;
+  }
   const article = await fetchTranslatedArticle(zennSlug);
   const payload = buildPayload(article, readTopicsAndPublished(zennSlug), state, reservation.canonicalUrl);
   state[zennSlug] = publishedEntry(
@@ -510,10 +565,23 @@ async function prepare(apiKey) {
   const candidates = listLocalCandidates();
   const state = loadState(candidates);
   const posting = validateState(state, candidates);
+  const postSlug = (process.env.POST_SLUG || "").trim();
   if (posting) {
     await recoverPosting(state, posting, apiKey);
     setOutput("created", "false");
     setOutput("recovered", "true");
+    if (postSlug && postSlug !== posting[0]) {
+      console.log(`::warning::${postSlug}は未投稿。前の予約を回復したので、もう一度実行する`);
+    }
+    return;
+  }
+  if (postSlug) {
+    if (!candidates.some((item) => item.zennSlug === postSlug)) {
+      throw new Error(`公開記事に無いslug: ${postSlug}`);
+    }
+    if (state[postSlug]) throw new Error(`転載済みのslug: ${postSlug}`);
+    buildPreparedPayload(postSlug); // 予約をpushする前に入力の欠けを落とす
+    reserve(state, postSlug, { source: "override" });
     return;
   }
 
@@ -538,17 +606,7 @@ async function prepare(apiKey) {
   if (!article.title || !article.bodyHtml) {
     throw new Error(`Zenn英訳のtitle/bodyが空: ${target.zennSlug}`);
   }
-  state[target.zennSlug] = {
-    status: "posting",
-    sourceKey: target.zennSlug,
-    canonicalUrl: canonicalUrlFor(target.zennSlug),
-    reservationToken: reservationToken(),
-    reservedAt: new Date().toISOString(),
-  };
-  saveState(state);
-  setOutput("created", "true");
-  setOutput("slug", target.zennSlug);
-  console.log(`Reserved ${target.zennSlug}; commit and push this state before POST.`);
+  reserve(state, target.zennSlug);
 }
 
 async function sendNew(apiKey) {
@@ -565,26 +623,35 @@ async function sendNew(apiKey) {
   if (matches.length > 1) {
     throw new Error(`canonical_urlがdev.toに複数ある: ${zennSlug}`);
   }
-  const article = await fetchTranslatedArticle(zennSlug);
-  if (article.isTranslated !== true || !article.title || !article.bodyHtml) {
-    throw new Error(`Zenn英訳が送信可能な状態ではない: ${zennSlug}`);
+  const prepared = reservation.source === "override";
+  let payload;
+  if (prepared) {
+    payload = buildPreparedPayload(zennSlug);
+  } else {
+    const article = await fetchTranslatedArticle(zennSlug);
+    if (article.isTranslated !== true || !article.title || !article.bodyHtml) {
+      throw new Error(`Zenn英訳が送信可能な状態ではない: ${zennSlug}`);
+    }
+    payload = buildPayload(
+      article,
+      readTopicsAndPublished(zennSlug),
+      state,
+      reservation.canonicalUrl,
+    );
   }
-  const payload = buildPayload(
-    article,
-    readTopicsAndPublished(zennSlug),
-    state,
-    reservation.canonicalUrl,
-  );
-  const pending = unresolvedTargets(payload.article.body_markdown);
+  const entryFor = (remote) =>
+    prepared
+      ? preparedEntry(remote, reservation.canonicalUrl)
+      : publishedEntry(remote, unresolvedTargets(payload.article.body_markdown), reservation.canonicalUrl);
   if (matches.length === 1) {
-    state[zennSlug] = publishedEntry(matches[0], pending, reservation.canonicalUrl);
+    state[zennSlug] = entryFor(matches[0]);
     saveState(state);
     console.log(`Recovered before POST ${zennSlug} -> ${matches[0].url}`);
     return;
   }
 
   const created = await devtoRequest("POST", DEVTO_API, payload, apiKey);
-  state[zennSlug] = publishedEntry(created, pending, reservation.canonicalUrl);
+  state[zennSlug] = entryFor(created);
   saveState(state);
   console.log(`Posted ${zennSlug} -> ${created.url}`);
 }
@@ -646,7 +713,10 @@ async function republishOne(apiKey) {
   const candidates = listLocalCandidates();
   const state = loadState(candidates);
   if (validateState(state, candidates)) {
-    throw new Error("posting予約があるため再公開を行わない");
+    // ここで止めると後段の--prepareに届かず、予約が回復されない。
+    console.log("posting予約があるため再公開は行わない。--prepareで回復する");
+    setOutput("republished", "false");
+    return;
   }
   const target = findHiddenTarget(candidates, state);
   if (!target) {

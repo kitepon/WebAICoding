@@ -132,4 +132,19 @@ dev.to投稿前に台帳へ`status: posting`の予約をpushする。投稿後�
 
 予約だけが残り遠隔0件で停止した場合は、dev.to管理画面とAPIで投稿が無いことをオーナーが確認する。確認後に予約entryを削除してcommitし、次回実行で新しい予約からやり直す。確認なしに予約を消さない。
 
+### 用意した英語で投稿する
+
+オーナーが承認した英語がある記事は、Zennの英訳を待たずに投稿できる。`.github/scripts/devto-overrides/`に本文`<slug>.md`と、`title`・`description`・`tags`(1〜4件)・`main_image`を持つ`<slug>.json`を置き、ブログの公開を確認してから`workflow_dispatch`の`post_slug`にZenn slugを渡す。canonical_urlはブログ正本になる。
+
+- `<slug>.json`がある記事は、毎日のrunの新規転載対象にならない。
+- 予約、`canonical_url`照合、台帳更新の順は通常の転載と同じ。台帳entryに`source: "override"`が付き、`pending`は空なので`--fix-links`は本文を書き換えない。
+- 前の予約が残っていたrunは回復だけで終わる。残っていた予約が別のslugなら`post_slug`をもう一度実行する。同じslugなら回復で投稿済みになる。
+- このrunは`--republish`を行わない。
+
+| 台帳の状態 | 入力 | 次の状態 |
+|---|---|---|
+| entry無し | `post_slug` | `posting`(`source: "override"`)をpushしてから投稿 → `published` |
+| `posting` | 毎日のrunと`post_slug` | 再公開を飛ばし、`canonical_url`一致1件 → `published`。0件・複数件は停止(上記の確認手順) |
+| `published` | `post_slug` | 停止(投稿しない)。本文の直しは`update_slug` |
+
 転載済み記事の本文更新は、明示的な再同期機能が実装されるまで自動反映しない。
