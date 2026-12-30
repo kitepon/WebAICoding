@@ -1,6 +1,6 @@
 {
-  "title": "How Claude Code knows when Codex has finished",
-  "description": "When Claude Code hands work to Codex, nothing tells it when the work is done. How aiterm-mcp detects the finish and delivers the answer, and how to set it up.",
+  "title": "You don't have to watch the work you gave to an AI",
+  "description": "When Claude Code hands a job to Codex, it can't tell when the job is done, so somebody keeps watch. With aiterm-mcp, the answer comes back by itself.",
   "tags": [
     "claudecode",
     "codex",
