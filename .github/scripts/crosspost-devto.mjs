@@ -713,7 +713,10 @@ async function republishOne(apiKey) {
   const candidates = listLocalCandidates();
   const state = loadState(candidates);
   if (validateState(state, candidates)) {
-    throw new Error("posting予約があるため再公開を行わない");
+    // ここで止めると後段の--prepareに届かず、予約が回復されない。
+    console.log("posting予約があるため再公開は行わない。--prepareで回復する");
+    setOutput("republished", "false");
+    return;
   }
   const target = findHiddenTarget(candidates, state);
   if (!target) {

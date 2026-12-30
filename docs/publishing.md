@@ -138,13 +138,13 @@ dev.to投稿前に台帳へ`status: posting`の予約をpushする。投稿後�
 
 - `<slug>.json`がある記事は、毎日のrunの新規転載対象にならない。
 - 予約、`canonical_url`照合、台帳更新の順は通常の転載と同じ。台帳entryに`source: "override"`が付き、`pending`は空なので`--fix-links`は本文を書き換えない。
-- 前の予約が残っていたrunは回復だけで終わる。`post_slug`はもう一度実行する。
+- 前の予約が残っていたrunは回復だけで終わる。残っていた予約が別のslugなら`post_slug`をもう一度実行する。同じslugなら回復で投稿済みになる。
 - このrunは`--republish`を行わない。
 
 | 台帳の状態 | 入力 | 次の状態 |
 |---|---|---|
 | entry無し | `post_slug` | `posting`(`source: "override"`)をpushしてから投稿 → `published` |
-| `posting` | 任意のrun | `canonical_url`一致1件 → `published`。0件・複数件は停止(下記の確認手順) |
+| `posting` | 毎日のrunと`post_slug` | 再公開を飛ばし、`canonical_url`一致1件 → `published`。0件・複数件は停止(上記の確認手順) |
 | `published` | `post_slug` | 停止(投稿しない)。本文の直しは`update_slug` |
 
 転載済み記事の本文更新は、明示的な再同期機能が実装されるまで自動反映しない。

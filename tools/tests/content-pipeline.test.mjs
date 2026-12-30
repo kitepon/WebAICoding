@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import {
   BLOG_TO_ZENN_SLUG,
@@ -383,6 +385,39 @@ test("workflowは再公開した日に新規転載を行わない", () => {
     /if: inputs\.refresh_canonical != true && github\.event\.inputs\.hide_slugs == '' && steps\.republish\.outputs\.republished != 'true'/,
   );
   assert.ok(crosspost.indexOf("--republish") < crosspost.indexOf("--prepare"));
+});
+
+test("posting予約が残るrepublishは失敗せず--prepareへ進ませる", () => {
+  const copy = fs.mkdtempSync(path.join(os.tmpdir(), "devto-republish-"));
+  try {
+    fs.cpSync(repoRoot, copy, {
+      recursive: true,
+      filter: (source) => !["node_modules", ".git"].includes(path.basename(source)),
+    });
+    fs.symlinkSync(
+      path.join(repoRoot, ".github/scripts/node_modules"),
+      path.join(copy, ".github/scripts/node_modules"),
+    );
+    const ledger = path.join(copy, "crossposted-devto.json");
+    const state = JSON.parse(fs.readFileSync(ledger, "utf8"));
+    const slug = Object.keys(state)[0];
+    state[slug] = {
+      status: "posting",
+      sourceKey: slug,
+      canonicalUrl: "https://example.com/one",
+      reservationToken: "run:1",
+    };
+    const before = JSON.stringify(state);
+    fs.writeFileSync(ledger, before);
+    const output = path.join(copy, "output");
+    execFileSync(process.execPath, [path.join(copy, ".github/scripts/crosspost-devto.mjs"), "--republish"], {
+      env: { ...process.env, DEVTO_API_KEY: "unused", GITHUB_OUTPUT: output },
+    });
+    assert.equal(fs.readFileSync(output, "utf8"), "republished=false\n");
+    assert.equal(fs.readFileSync(ledger, "utf8"), before);
+  } finally {
+    fs.rmSync(copy, { recursive: true, force: true });
+  }
 });
 
 test("Hugo frontmatterは未来の公開日を拒否する", () => {
