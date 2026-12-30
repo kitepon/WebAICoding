@@ -57,11 +57,11 @@
     "pending": []
   },
   "aiterm-codex-done": {
-    "status": "posting",
-    "sourceKey": "aiterm-codex-done",
+    "status": "published",
+    "url": "https://dev.to/quolu/i-wanted-claude-code-to-have-ssh-that-stays-open-and-codex-49n1",
+    "id": 5419024,
     "canonicalUrl": "https://kitepon.dev/blog/post/aiterm-codex-done/",
-    "reservationToken": "52864908444:1",
-    "reservedAt": "2026-12-30T23:48:22.132Z",
+    "pending": [],
     "source": "override"
   },
   "aiterm-converse": {
