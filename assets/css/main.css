@@ -257,3 +257,6 @@ footer.site .root-link{color:#e8d9c6;font-weight:700}
   .kp-flag__src::before{content:"";width:6px;height:6px;border-radius:1px;background:var(--coral);flex:none}
 }
 @media print{.kp-rail{display:none!important}}
+
+/* why-bellteam だけ: 題名を「AI同士を、」の後で折る */
+.post:has(.cover img[alt^="AI同士を、ずっと"]) h1{word-break:keep-all;font-size:min(2.8rem,calc((100vw - 4.2rem)/11.2))}
