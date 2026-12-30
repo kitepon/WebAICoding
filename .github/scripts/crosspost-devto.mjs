@@ -2,7 +2,7 @@
 // Zennの英語自動翻訳記事をdev.toへ転載する。
 //
 // workflowは次の二相で動く。
-//   1. --prepare: posting予約を台帳へ保存する。workflowがmainへpushする。
+//   1. --prepare: posting予約を台帳へ保存する。workflowがdevto-ledger branchへpushする。
 //   2. --send-new: 同じworkflow runの予約だけをPOSTし、台帳をpublishedへ更新する。
 //
 // 次runにpostingが残っていた場合、遠隔canonical_urlを照合する。1件なら台帳を

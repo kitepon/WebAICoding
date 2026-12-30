@@ -116,7 +116,7 @@ hugo --minify
 
 Zennの英訳公開後、`.github/workflows/crosspost-devto.yml`がdev.toへ転載する。これは非同期処理であり、ブログとZennの公開を止めない。
 
-- 状態台帳: `crossposted-devto.json`
+- 状態台帳: `devto-ledger` branchの`crossposted-devto.json`（下の「台帳の置き場所」）
 - ブログslugとZenn slug: `tools/article-manifest.mjs`
 - 実装: `.github/scripts/crosspost-devto.mjs`
 
@@ -130,7 +130,22 @@ dev.toへ出るのは1 runで最大1本とする。滞留が溜まっても`work
 
 dev.to投稿前に台帳へ`status: posting`の予約をpushする。投稿後の台帳pushに失敗した場合、次回は認証済みユーザーの記事一覧を`canonical_url`で照合し、1件だけ一致した時に台帳を回復する。0件または複数件は自動投稿せず失敗する。
 
-予約だけが残り遠隔0件で停止した場合は、dev.to管理画面とAPIで投稿が無いことをオーナーが確認する。確認後に予約entryを削除してcommitし、次回実行で新しい予約からやり直す。確認なしに予約を消さない。
+予約だけが残り遠隔0件で停止した場合は、dev.to管理画面とAPIで投稿が無いことをオーナーが確認する。確認後に`devto-ledger` branchで予約entryを削除してcommit・pushし、次回実行で新しい予約からやり直す。確認なしに予約を消さない。
+
+### 台帳の置き場所
+
+mainは保護されていてworkflowから直pushできないため、台帳は台帳ファイル1個だけを持つ`devto-ledger` branchに置く。mainにはファイルが無い（gitignore）。このbranchは恒久で、mainと履歴がつながっていなくても削除しない。失うと転載が止まり、全PRの`validate`が失敗する。
+
+```mermaid
+flowchart LR
+  B[(devto-ledger branch)] -- "ledger.sh load" --> F[root の crossposted-devto.json]
+  F <--> S[crosspost-devto.mjs]
+  F -- "ledger.sh save（forceなしpush）" --> B
+  F --> T["npm test（pretestでload）"]
+```
+
+- `load`は取得した先端を`refs/ledger/tip`に記録し、`save`はそれを親にする。`save`は再取得しないので、run中に手修正が入るとpushが拒否されて止まる。
+- 予約の`save`が失敗した場合はPOSTしない。投稿後の`save`が失敗した場合は遠隔が`posting`のまま残り、次回runが回復する。
 
 ### 用意した英語で投稿する
 

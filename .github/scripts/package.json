@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Crosspost Zenn auto-translated English articles to dev.to",
   "scripts": {
+    "pretest": "bash ledger.sh load",
     "test": "node --test ../../tools/tests/*.test.mjs"
   },
   "dependencies": {

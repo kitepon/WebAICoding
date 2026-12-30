@@ -399,13 +399,15 @@ test("posting予約が残るrepublishは失敗せず--prepareへ進ませる", (
       path.join(copy, ".github/scripts/node_modules"),
     );
     const ledger = path.join(copy, "crossposted-devto.json");
-    const state = JSON.parse(fs.readFileSync(ledger, "utf8"));
-    const slug = Object.keys(state)[0];
-    state[slug] = {
-      status: "posting",
-      sourceKey: slug,
-      canonicalUrl: "https://example.com/one",
-      reservationToken: "run:1",
+    // 実台帳に予約が残っていても通るよう、予約1件だけの台帳を書く。
+    const slug = listLocalCandidates()[0].zennSlug;
+    const state = {
+      [slug]: {
+        status: "posting",
+        sourceKey: slug,
+        canonicalUrl: "https://example.com/one",
+        reservationToken: "run:1",
+      },
     };
     const before = JSON.stringify(state);
     fs.writeFileSync(ledger, before);
@@ -417,6 +419,38 @@ test("posting予約が残るrepublishは失敗せず--prepareへ進ませる", (
     assert.equal(fs.readFileSync(ledger, "utf8"), before);
   } finally {
     fs.rmSync(copy, { recursive: true, force: true });
+  }
+});
+
+test("台帳は1回のrunで何度saveしてもdevto-ledgerへ順に積まれる", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "devto-ledger-"));
+  const git = (cwd, ...args) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+  try {
+    const origin = path.join(dir, "origin.git");
+    const work = path.join(dir, "work");
+    git(dir, "init", "-q", "--bare", origin);
+    git(dir, "clone", "-q", origin, work);
+    const ledger = path.join(work, "crossposted-devto.json");
+    fs.writeFileSync(ledger, "{}\n");
+    git(work, "add", ".");
+    git(work, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "seed");
+    git(work, "push", "-q", "origin", "HEAD:refs/heads/devto-ledger");
+    fs.mkdirSync(path.join(work, ".github/scripts"), { recursive: true });
+    const script = path.join(work, ".github/scripts/ledger.sh");
+    fs.copyFileSync(path.join(repoRoot, ".github/scripts/ledger.sh"), script);
+    const run = (...args) => execFileSync("bash", [script, ...args], { stdio: "pipe" });
+    const remote = () => git(origin, "show", "devto-ledger:crossposted-devto.json");
+
+    run("load");
+    for (const value of ['{"a":1}', '{"a":2}', "{}"]) {
+      fs.writeFileSync(ledger, `${value}\n`);
+      run("save", "update");
+      assert.equal(remote(), value);
+    }
+    run("save", "no change");
+    assert.equal(git(origin, "rev-list", "--count", "devto-ledger"), "4");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 });
 

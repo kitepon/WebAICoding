@@ -31,7 +31,7 @@ on:
         default: ""
 
 permissions:
-  contents: write # crossposted-devto.json のコミットに必要
+  contents: write # devto-ledger branchの台帳pushに必要
 
 concurrency:
   group: crosspost-devto
@@ -43,6 +43,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+
+      - name: Load the dev.to ledger
+        run: bash .github/scripts/ledger.sh load
 
       - name: Setup Node
         uses: actions/setup-node@v5
@@ -80,16 +83,7 @@ jobs:
 
       - name: Persist refreshed canonical state
         if: inputs.refresh_canonical == true
-        run: |
-          if [ -n "$(git status --porcelain crossposted-devto.json)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add crossposted-devto.json
-            git commit -m "chore: refresh dev.to canonical URLs"
-            git push
-          else
-            echo "No state change."
-          fi
+        run: bash .github/scripts/ledger.sh save "chore: refresh dev.to canonical URLs"
 
       - name: Hide over-posted articles
         if: inputs.refresh_canonical != true && github.event.inputs.update_slug == '' && github.event.inputs.hide_slugs != ''
@@ -100,16 +94,7 @@ jobs:
 
       - name: Persist hidden state
         if: inputs.refresh_canonical != true && github.event.inputs.update_slug == '' && github.event.inputs.hide_slugs != ''
-        run: |
-          if [ -n "$(git status --porcelain crossposted-devto.json)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add crossposted-devto.json
-            git commit -m "chore: hide over-posted dev.to articles"
-            git push
-          else
-            echo "No state change."
-          fi
+        run: bash .github/scripts/ledger.sh save "chore: hide over-posted dev.to articles"
 
       - name: Republish one hidden article
         id: republish
@@ -120,16 +105,7 @@ jobs:
 
       - name: Persist republished state
         if: inputs.refresh_canonical != true && steps.republish.outputs.republished == 'true'
-        run: |
-          if [ -n "$(git status --porcelain crossposted-devto.json)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add crossposted-devto.json
-            git commit -m "chore: republish one dev.to article"
-            git push
-          else
-            echo "No state change."
-          fi
+        run: bash .github/scripts/ledger.sh save "chore: republish one dev.to article"
 
       - name: Prepare reservation or recover previous posting
         id: prepare
@@ -141,16 +117,7 @@ jobs:
 
       - name: Persist reservation before external POST
         if: inputs.refresh_canonical != true && github.event.inputs.hide_slugs == '' && steps.republish.outputs.republished != 'true' && github.event.inputs.update_slug == ''
-        run: |
-          if [ -n "$(git status --porcelain crossposted-devto.json)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add crossposted-devto.json
-            git commit -m "chore: reserve dev.to crosspost"
-            git push
-          else
-            echo "No state change."
-          fi
+        run: bash .github/scripts/ledger.sh save "chore: reserve dev.to crosspost"
 
       - name: Send newly reserved article
         if: inputs.refresh_canonical != true && steps.prepare.outputs.created == 'true'
@@ -166,13 +133,4 @@ jobs:
 
       - name: Persist finalized crosspost state
         if: inputs.refresh_canonical != true && github.event.inputs.update_slug == '' && github.event.inputs.hide_slugs == ''
-        run: |
-          if [ -n "$(git status --porcelain crossposted-devto.json)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add crossposted-devto.json
-            git commit -m "chore: finalize dev.to crosspost state"
-            git push
-          else
-            echo "No state change."
-          fi
+        run: bash .github/scripts/ledger.sh save "chore: finalize dev.to crosspost state"
