@@ -1,0 +1,11 @@
+{
+  "title": "I wanted Claude Code to have SSH that stays open, and Codex",
+  "description": "I wanted SSH that stays connected and another AI working under Claude Code. One terminal gave me both. Why I made aiterm-mcp, and how to use it.",
+  "tags": [
+    "claudecode",
+    "codex",
+    "mcp",
+    "opensource"
+  ],
+  "main_image": "https://kitepon.dev/blog/post/aiterm-codex-done/cover-en.png"
+}
