@@ -317,11 +317,11 @@
     "pending": []
   },
   "why-bellteam": {
-    "status": "posting",
-    "sourceKey": "why-bellteam",
+    "status": "published",
+    "url": "https://dev.to/quolu/i-always-wanted-ais-to-talk-to-each-other-1k9p",
+    "id": 5414055,
     "canonicalUrl": "https://kitepon.dev/blog/post/why-bellteam/",
-    "reservationToken": "52731896571:1",
-    "reservedAt": "2026-12-30T10:34:49.439Z",
+    "pending": [],
     "source": "override"
   },
   "wsl2-late-discovery": {
