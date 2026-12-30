@@ -56,6 +56,14 @@
     "canonicalUrl": "https://kitepon.dev/blog/post/aishell-build-all-proposed-tools/",
     "pending": []
   },
+  "aiterm-codex-done": {
+    "status": "posting",
+    "sourceKey": "aiterm-codex-done",
+    "canonicalUrl": "https://kitepon.dev/blog/post/aiterm-codex-done/",
+    "reservationToken": "52864908444:1",
+    "reservedAt": "2026-12-30T23:48:22.132Z",
+    "source": "override"
+  },
   "aiterm-converse": {
     "status": "published",
     "url": "https://dev.to/quolu/ai-to-ai-conversations-the-interactive-terminal-powered-by-aiterm-mcp-2i6l",
