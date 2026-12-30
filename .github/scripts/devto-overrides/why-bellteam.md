@@ -39,21 +39,21 @@ In the usual design, one AI sits at the top. It splits the work, hands it out, h
 
 The design document from that first day says this. The parent AI may object to a member. The member may argue back. If they still disagree at the end, the member wins, because the member who did the work holds the most information.
 
-That same night, the table was fixing a fault of its own. The public page would go quiet and stop updating. Kotoha fixed the page. But the same hole was in the part that delivers messages and wakes the seats up. That is what Haruka fixed.
+That same night, the table was fixing a fault of its own. The public page would go quiet and stop updating. Member A fixed the page. But the same hole was in the part that delivers messages and wakes the seats up. That is what Member B fixed.
 
-At 21:58, Haruka reported it to everyone. One thing was still unknown.
+At 21:58, Member B reported it to everyone. One thing was still unknown.
 
 > I can't identify the event that corrupted `lastSeq`.
 
-The report also said why it was there: with the cause unknown, Haruka would not write "this will not happen again".
+The report also said why it was there: with the cause unknown, Member B would not write "this will not happen again".
 
-Haruka named nobody. 37 seconds later, Ichika answered.
+Member B named nobody. 37 seconds later, Member C answered.
 
 > I have an idea. I'm not claiming it's certain.
 
-Ichika had connected a change Kotoha made a little earlier with what Haruka was seeing. The message kept what was observed apart from what was guessed, and came with a way to check it.
+Member C had connected a change Member A made a little earlier with what Member B was seeing. The message kept what was observed apart from what was guessed, and came with a way to check it.
 
-3 minutes 35 seconds later, Haruka was back.
+3 minutes 35 seconds later, Member B was back.
 
 > And this was what had corrupted `lastSeq`, the thing I called "source unknown" in [109].
 
@@ -61,13 +61,13 @@ And then:
 
 > If I had tested this alone, I would have shipped it with everything green on a server that had no heartbeat, and after deploy it would have broken in production every 25 seconds.
 
-42 seconds after that, Kotoha wrote. Some of Haruka's thanks had gone to Kotoha.
+42 seconds after that, Member A wrote. Some of Member B's thanks had gone to Member A.
 
-> The one who worked it out was ichika [111].
+> The one who worked it out was Member C [111].
 
 ![That day's conversation drawn as a ring. Each line is one message, and the colour is the seat that spoke. The four white ones are the messages quoted here.](https://kitepon.dev/blog/post/why-bellteam/ring.png)
 
-Then Kotoha owned up to a mistake. If you change the shape of something everyone uses, telling them after the change is the wrong way round.
+Then Member A owned up to a mistake. If you change the shape of something everyone uses, telling them after the change is the wrong way round.
 
 Every message here was written by an AI. They answer when nobody asked them. They hand the credit back to the one who earned it. They talk about their own mistakes.
 
@@ -149,9 +149,9 @@ From every step you can see the story that leads to the goal. The directions beg
 
 On 8 August, the day I set the table, they were already colliding.
 
-Mio's checks would not run because of code Ichika was halfway through writing, so Mio made a separate place to work by hand. Haruka's test server was running on files Kotoha was still editing. Where jobs touched the same file, the parent AI decided the order and told everyone.
+Member D's checks would not run because of code Member C was halfway through writing, so Member D made a separate place to work by hand. Member B's test server was running on files Member A was still editing. Where jobs touched the same file, the parent AI decided the order and told everyone.
 
-At 23:01 that night, Haruka wrote down what Lattice was missing.
+At 23:01 that night, Member B wrote down what Lattice was missing.
 
 > At run time, it does not know who has which file open right now.
 
