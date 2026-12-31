@@ -2,7 +2,7 @@
 title: "Claude Codeに、切れないSSHとCodexを持たせたかった"
 emoji: "🔌"
 type: "tech"
-topics: ["claudecode", "codex", "ssh", "mcp", "oss"]
+topics: ["claudecode", "codex", "mcp", "ssh", "oss"]
 published: true
 ---
 

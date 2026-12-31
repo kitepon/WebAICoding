@@ -82,6 +82,8 @@ Zenn版のkitepon.devリンクに`utm_source=zenn&utm_medium=article&utm_campaig
 
 同期後は対象記事の差分だけを確認し、対象外記事を巻き込まない。
 
+Zennの新しい記事は、前の新しい記事から24時間以上空けてmainへ入れる。間隔が短いと、pushが成功してもZennに出ないことがある（2026-06-25以降の公開日時からの推定で、Zennの文書では未確認）。pushから数分たっても404の時は、24時間たった後に`articles/`のファイルを変えるPRをもう一度mainへ入れる。それでも出ない時は、アカウントの持ち主がZennのデプロイ履歴（`https://zenn.dev/dashboard/deploys`）でエラーを確認する。
+
 ## 5. 公開前検査
 
 公開前に次を実行する。
