@@ -1,0 +1,31 @@
+{
+  "id": "devto-ledger",
+  "version": "1",
+  "initial": "unposted",
+  "description": "Lifecycle of one article's entry in crossposted-devto.json (the dev.to ledger), keyed by Zenn slug",
+  "states": {
+    "unposted": {
+      "tags": ["open-ended"],
+      "description": "no ledger entry; ends when a run reserves the article (RESERVE)",
+      "on": { "RESERVE": { "target": "posting" } }
+    },
+    "posting": {
+      "tags": ["open-ended"],
+      "description": "reservation pushed before POST; ends when the POST succeeds (PUBLISH) or the next run finds exactly one canonical_url match on dev.to (RECOVER). 0 or 2+ matches stop the run; the owner deletes the reservation by hand after checking dev.to",
+      "on": {
+        "PUBLISH": { "target": "published" },
+        "RECOVER": { "target": "published" }
+      }
+    },
+    "published": {
+      "tags": ["open-ended"],
+      "description": "article is live on dev.to; ends when HIDE_SLUGS names it (HIDE)",
+      "on": { "HIDE": { "target": "hidden" } }
+    },
+    "hidden": {
+      "tags": ["open-ended"],
+      "description": "article returned to draft on dev.to; ends when the daily run republishes the oldest hidden article (REPUBLISH)",
+      "on": { "REPUBLISH": { "target": "published" } }
+    }
+  }
+}

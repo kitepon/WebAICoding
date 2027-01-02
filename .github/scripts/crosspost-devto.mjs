@@ -30,6 +30,24 @@ const OVERRIDE_DIR = path.join(__dirname, "devto-overrides");
 const INTERNAL_LINK_RE =
   /\]\(https:\/\/(?:kitepon-rgb\.github\.io\/WebAICoding|blog\.kitepon\.dev|kitepon\.dev\/blog)\/post\/([a-z0-9-]+)\/(#[^)]+)?\)/g;
 
+// 台帳entryの状態遷移は devto-ledger.machine.json が正。entryの形から現在状態を読み、次の状態を引く。
+const LEDGER_MACHINE = JSON.parse(
+  fs.readFileSync(new URL("./devto-ledger.machine.json", import.meta.url), "utf8"),
+);
+
+function ledgerState(entry) {
+  if (!entry) return "unposted";
+  if (entry.status === "posting") return "posting";
+  return entry.hidden ? "hidden" : "published";
+}
+
+function ledgerNext(entry, event) {
+  const from = ledgerState(entry);
+  const next = LEDGER_MACHINE.states[from].on?.[event]?.target;
+  if (!next) throw new Error(`台帳の状態${from}は${event}を受け付けない`);
+  return next;
+}
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const turndown = new TurndownService({
@@ -494,12 +512,12 @@ export function requireSingleCanonicalMatch(matches, zennSlug) {
   return matches[0];
 }
 
-function publishedEntry(remote, pending, canonicalUrl) {
+function publishedEntry(remote, pending, canonicalUrl, status) {
   if (!Number.isInteger(remote.id) || typeof remote.url !== "string") {
     throw new Error("dev.to応答にid/urlが無い");
   }
   return {
-    status: "published",
+    status,
     url: remote.url,
     id: remote.id,
     canonicalUrl,
@@ -508,13 +526,13 @@ function publishedEntry(remote, pending, canonicalUrl) {
 }
 
 // 用意した英語はそのまま出すので、pendingは持たず--fix-linksの対象にしない。
-function preparedEntry(remote, canonicalUrl) {
-  return { ...publishedEntry(remote, [], canonicalUrl), source: "override" };
+function preparedEntry(remote, canonicalUrl, status) {
+  return { ...publishedEntry(remote, [], canonicalUrl, status), source: "override" };
 }
 
 function reserve(state, zennSlug, extra = {}) {
   state[zennSlug] = {
-    status: "posting",
+    status: ledgerNext(state[zennSlug], "RESERVE"),
     sourceKey: zennSlug,
     canonicalUrl: canonicalUrlFor(zennSlug),
     reservationToken: reservationToken(),
@@ -545,7 +563,7 @@ async function recoverPosting(state, posting, apiKey) {
   const matches = canonicalMatches(await fetchMyArticles(apiKey), reservation.canonicalUrl);
   const remote = requireSingleCanonicalMatch(matches, zennSlug);
   if (reservation.source === "override") {
-    state[zennSlug] = preparedEntry(remote, reservation.canonicalUrl);
+    state[zennSlug] = preparedEntry(remote, reservation.canonicalUrl, ledgerNext(reservation, "RECOVER"));
     saveState(state);
     console.log(`Recovered ${zennSlug} -> ${remote.url}`);
     return;
@@ -556,6 +574,7 @@ async function recoverPosting(state, posting, apiKey) {
     remote,
     unresolvedTargets(payload.article.body_markdown),
     reservation.canonicalUrl,
+    ledgerNext(reservation, "RECOVER"),
   );
   saveState(state);
   console.log(`Recovered ${zennSlug} -> ${remote.url}`);
@@ -639,19 +658,24 @@ async function sendNew(apiKey) {
       reservation.canonicalUrl,
     );
   }
-  const entryFor = (remote) =>
+  const entryFor = (remote, event) =>
     prepared
-      ? preparedEntry(remote, reservation.canonicalUrl)
-      : publishedEntry(remote, unresolvedTargets(payload.article.body_markdown), reservation.canonicalUrl);
+      ? preparedEntry(remote, reservation.canonicalUrl, ledgerNext(reservation, event))
+      : publishedEntry(
+        remote,
+        unresolvedTargets(payload.article.body_markdown),
+        reservation.canonicalUrl,
+        ledgerNext(reservation, event),
+      );
   if (matches.length === 1) {
-    state[zennSlug] = entryFor(matches[0]);
+    state[zennSlug] = entryFor(matches[0], "RECOVER");
     saveState(state);
     console.log(`Recovered before POST ${zennSlug} -> ${matches[0].url}`);
     return;
   }
 
   const created = await devtoRequest("POST", DEVTO_API, payload, apiKey);
-  state[zennSlug] = entryFor(created);
+  state[zennSlug] = entryFor(created, "PUBLISH");
   saveState(state);
   console.log(`Posted ${zennSlug} -> ${created.url}`);
 }
@@ -701,7 +725,7 @@ async function hideArticles(apiKey) {
       { article: { published: false } },
       apiKey,
     );
-    entry.hidden = true;
+    entry.hidden = ledgerNext(entry, "HIDE") === "hidden";
     saveState(state);
     console.log(`Hidden ${slug} -> ${entry.url}`);
   }
@@ -727,6 +751,7 @@ async function republishOne(apiKey) {
   const entry = state[target.zennSlug];
   await sleep(WRITE_GAP_MS);
   await devtoRequest("PUT", `${DEVTO_API}/${entry.id}`, { article: { published: true } }, apiKey);
+  ledgerNext(entry, "REPUBLISH");
   delete entry.hidden;
   saveState(state);
   setOutput("republished", "true");

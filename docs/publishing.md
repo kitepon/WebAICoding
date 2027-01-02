@@ -140,14 +140,6 @@ dev.to投稿前に台帳へ`status: posting`の予約をpushする。投稿後�
 
 mainは保護されていてworkflowから直pushできないため、台帳は台帳ファイル1個だけを持つ`devto-ledger` branchに置く。mainにはファイルが無い（gitignore）。このbranchは恒久で、mainと履歴がつながっていなくても削除しない。失うと転載が止まり、全PRの`validate`が失敗する。
 
-```mermaid
-flowchart LR
-  B[(devto-ledger branch)] -- "ledger.sh load" --> F[root の crossposted-devto.json]
-  F <--> S[crosspost-devto.mjs]
-  F -- "ledger.sh save（forceなしpush）" --> B
-  F --> T["npm test（pretestでload）"]
-```
-
 - `load`は取得した先端を`refs/ledger/tip`に記録し、`save`はそれを親にする。`save`は再取得しないので、run中に手修正が入るとpushが拒否されて止まる。
 - 予約の`save`が失敗した場合はPOSTしない。投稿後の`save`が失敗した場合は遠隔が`posting`のまま残り、次回runが回復する。
 
@@ -159,11 +151,5 @@ flowchart LR
 - 予約、`canonical_url`照合、台帳更新の順は通常の転載と同じ。台帳entryに`source: "override"`が付き、`pending`は空なので`--fix-links`は本文を書き換えない。
 - 前の予約が残っていたrunは回復だけで終わる。残っていた予約が別のslugなら`post_slug`をもう一度実行する。同じslugなら回復で投稿済みになる。
 - このrunは`--republish`を行わない。
-
-| 台帳の状態 | 入力 | 次の状態 |
-|---|---|---|
-| entry無し | `post_slug` | `posting`(`source: "override"`)をpushしてから投稿 → `published` |
-| `posting` | 毎日のrunと`post_slug` | 再公開を飛ばし、`canonical_url`一致1件 → `published`。0件・複数件は停止(上記の確認手順) |
-| `published` | `post_slug` | 停止(投稿しない)。本文の直しは`update_slug` |
 
 転載済み記事の本文更新は、明示的な再同期機能が実装されるまで自動反映しない。

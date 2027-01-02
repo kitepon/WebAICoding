@@ -4,6 +4,7 @@
   "external": false,
   "source": [
     ".github/scripts/",
-    ".github/workflows/crosspost-devto.yml"
+    ".github/workflows/crosspost-devto.yml",
+    ".github/scripts/devto-ledger.machine.json"
   ]
 }
