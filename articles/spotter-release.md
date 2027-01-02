@@ -10,6 +10,8 @@ published: true
 この記事は [Claude Code 始めました](https://kitepon.dev/blog/) からの転載です。
 :::
 
+> **提供終了（2027-01-02）**：Spotter は提供を終了しました。npm の `claude-spotter` は非推奨、GitHub リポジトリはアーカイブ済みです。この記事は当時の記録として残しています。本文の導入手順は実行しないでください。
+
 ![照準を合わせる監視役と、それに気づかず作業を進める実行役。気づく役と実行する役を分けるのがSpotterの発想。](https://kitepon.dev/blog/post/spotter-release/eyecatch.png)
 *照準を合わせる監視役と、それに気づかず作業を進める実行役。気づく役と実行する役を分けるのがSpotterの発想。*
 
