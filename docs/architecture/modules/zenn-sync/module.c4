@@ -1,0 +1,37 @@
+model {
+  zenn_sync = module 'Zenn sync' {
+    description 'Converts Hugo blog articles into Zenn Markdown files and validates Zenn frontmatter and slug mapping.'
+    metadata { stateless 'One-shot sync and check script that compares content/post/ against articles/ without persisting state.' }
+
+    p_sync = port 'Sync CLI' {
+      metadata { entry 'tools/zenn-sync/sync.mjs#run' }
+    }
+    p_frontmatter = port 'Zenn frontmatter helpers' {
+      metadata {
+        entry [
+          'tools/zenn-sync/sync.mjs#splitFrontmatter',
+          'tools/zenn-sync/sync.mjs#validateZennFrontmatter'
+        ]
+      }
+    }
+
+    sync = part 'Sync converter' {
+      metadata { source ['tools/zenn-sync/', 'articles/'] }
+    }
+  }
+
+  zenn_sync.sync -[calls]-> blog_site.p_manifest
+}
+
+views {
+  view zenn_sync_function of zenn_sync {
+    title 'Zenn sync'
+    include *, * -> zenn_sync, zenn_sync -> *
+  }
+
+  dynamic view zenn_sync_run {
+    title 'Synchronize blog articles to Zenn'
+    system.p_programs -> zenn_sync.p_sync 'node tools/zenn-sync/sync.mjs'
+    zenn_sync.sync -> blog_site.p_manifest 'resolve Zenn slug and campaign'
+  }
+}

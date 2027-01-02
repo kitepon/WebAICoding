@@ -1,0 +1,74 @@
+model {
+  blog_site = module 'Blog site' {
+    description 'Builds, validates, and serves the Hugo blog site, shared slug manifest, and cover image generators.'
+    metadata { stateless 'Static Hugo site build, pure validation scripts, and one-shot cover image generators keep no runtime state.' }
+
+    p_manifest = port 'Shared slug manifest' {
+      metadata {
+        entry [
+          'tools/article-manifest.mjs#toZennSlug',
+          'tools/article-manifest.mjs#toBlogSlug',
+          'tools/article-manifest.mjs#BLOG_TO_ZENN_SLUG',
+          'tools/article-manifest.mjs#ZENN_TO_BLOG_SLUG',
+          'tools/article-manifest.mjs#ZENN_CAMPAIGNS'
+        ]
+      }
+    }
+    p_validate = port 'Content validation' {
+      metadata { entry 'tools/validate-content.mjs#run' }
+    }
+    p_cover = port 'Cover generation' {
+      metadata { entry 'tools/cover/generate-cover.js' }
+    }
+
+    manifest = part 'Slug manifest' {
+      metadata { source ['tools/article-manifest.mjs'] }
+    }
+    validator = part 'Content validator' {
+      metadata { source ['tools/validate-content.mjs'] }
+    }
+    covers = part 'Cover generators' {
+      metadata { source ['tools/cover/'] }
+    }
+    site = part 'Hugo site and runtime' {
+      metadata {
+        source [
+          'hugo.toml',
+          'layouts/',
+          'assets/',
+          'static/',
+          'data/',
+          'deploy/',
+          'Dockerfile',
+          'compose.yaml',
+          'post-order.json',
+          'content/',
+          'tools/figures/',
+          '.github/workflows/validate.yml',
+          '.github/workflows/diagrams.yml',
+          'docs/'
+        ]
+      }
+    }
+  }
+
+  blog_site.validator -[calls]-> blog_site.manifest
+  blog_site.validator -[calls]-> zenn_sync.p_frontmatter
+  blog_site.covers -[wire]-> system.p_programs 'node generate-cover.js' {
+    metadata { caller 'tools/cover/gen-mobile-covers.js' }
+  }
+}
+
+views {
+  view blog_site_function of blog_site {
+    title 'Blog site'
+    include *, * -> blog_site, blog_site -> *
+  }
+
+  dynamic view blog_site_validate {
+    title 'Content validation and Hugo build'
+    system.p_programs -> blog_site.p_validate 'node tools/validate-content.mjs'
+    blog_site.validator -> blog_site.manifest 'map blog and Zenn slugs'
+    blog_site.validator -> zenn_sync.p_frontmatter 'check Zenn frontmatter'
+  }
+}

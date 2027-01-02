@@ -1,0 +1,62 @@
+model {
+  devto_crosspost = module 'dev.to crosspost' {
+    description 'Publishes translated Zenn articles or approved English overrides to dev.to using the devto-ledger branch.'
+
+    p_crosspost = port 'Crosspost CLI' {
+      metadata { entry '.github/scripts/crosspost-devto.mjs#main' }
+    }
+    p_ledger = port 'Ledger sync script' {
+      metadata { entry '.github/scripts/ledger.sh' }
+    }
+
+    worker = part 'Crosspost worker' {
+      metadata { source ['.github/scripts/crosspost-devto.mjs', '.github/scripts/devto-overrides/', '.github/scripts/package.json', '.github/scripts/package-lock.json', '.github/workflows/crosspost-devto.yml'] }
+    }
+    ledger = part 'Ledger branch sync' {
+      metadata { source ['.github/scripts/ledger.sh'] }
+    }
+    ledger_state = store 'crossposted-devto.json (devto-ledger branch)'
+  }
+
+  devto_crosspost.worker -[calls]-> blog_site.p_manifest
+  devto_crosspost.worker -[reads]-> devto_crosspost.ledger_state {
+    metadata { caller '.github/scripts/crosspost-devto.mjs#loadState' }
+  }
+  devto_crosspost.worker -[writes]-> devto_crosspost.ledger_state {
+    metadata { caller '.github/scripts/crosspost-devto.mjs#saveState' }
+  }
+  devto_crosspost.ledger -[reads]-> devto_crosspost.ledger_state {
+    metadata { caller '.github/scripts/ledger.sh' }
+  }
+  devto_crosspost.ledger -[writes]-> devto_crosspost.ledger_state {
+    metadata { caller '.github/scripts/ledger.sh' }
+  }
+  devto_crosspost.worker -[wire]-> system.p_internet 'Zenn translation page and dev.to API' {
+    metadata { caller '.github/scripts/crosspost-devto.mjs#fetchTranslatedArticle' }
+  }
+  devto_crosspost.worker -[wire]-> system.p_internet 'dev.to REST API' {
+    metadata { caller '.github/scripts/crosspost-devto.mjs#devtoRequest' }
+  }
+  devto_crosspost.ledger -[wire]-> system.p_programs 'git' {
+    metadata { caller '.github/scripts/ledger.sh' }
+  }
+}
+
+views {
+  view devto_crosspost_function of devto_crosspost {
+    title 'dev.to crosspost'
+    include *, * -> devto_crosspost, devto_crosspost -> *
+  }
+
+  dynamic view devto_crosspost_run {
+    title 'Reserve, post, and finalize a dev.to article'
+    devto_crosspost.ledger -> system.p_programs 'git fetch devto-ledger'
+    devto_crosspost.ledger -> devto_crosspost.ledger_state 'write crossposted-devto.json'
+    devto_crosspost.worker -> blog_site.p_manifest 'map blog and Zenn slugs'
+    devto_crosspost.worker -> devto_crosspost.ledger_state 'read and reserve posting'
+    devto_crosspost.worker -> system.p_internet 'fetch Zenn English translation'
+    devto_crosspost.worker -> system.p_internet 'POST or PUT dev.to article'
+    devto_crosspost.worker -> devto_crosspost.ledger_state 'record published state'
+    devto_crosspost.ledger -> system.p_programs 'git push devto-ledger'
+  }
+}
