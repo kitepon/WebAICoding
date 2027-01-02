@@ -1,0 +1,25 @@
+{
+  "owner": "ソルジャーO.W.",
+  "botId": "bot-9a286db5",
+  "external": false,
+  "source": [
+    "hugo.toml",
+    "layouts/",
+    "assets/",
+    "static/",
+    "data/",
+    "deploy/",
+    "Dockerfile",
+    "compose.yaml",
+    "post-order.json",
+    "content/",
+    "tools/article-manifest.mjs",
+    "tools/validate-content.mjs",
+    "tools/cover/",
+    "tools/figures/",
+    "tools/tests/",
+    ".github/workflows/validate.yml",
+    ".github/workflows/diagrams.yml",
+    "docs/"
+  ]
+}

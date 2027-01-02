@@ -1,0 +1,9 @@
+{
+  "owner": "ソルジャーO.W.",
+  "botId": "bot-9a286db5",
+  "external": false,
+  "source": [
+    ".github/scripts/",
+    ".github/workflows/crosspost-devto.yml"
+  ]
+}

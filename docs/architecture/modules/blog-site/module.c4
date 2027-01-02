@@ -1,5 +1,5 @@
 model {
-  blog_site = module 'Blog site' {
+  blog-site = module 'Blog site' {
     description 'Builds, validates, and serves the Hugo blog site, shared slug manifest, and cover image generators.'
     metadata { stateless 'Static Hugo site build, pure validation scripts, and one-shot cover image generators keep no runtime state.' }
 
@@ -52,23 +52,22 @@ model {
     }
   }
 
-  blog_site.validator -[calls]-> blog_site.manifest
-  blog_site.validator -[calls]-> zenn_sync.p_frontmatter
-  blog_site.covers -[wire]-> system.p_programs 'node generate-cover.js' {
+  blog-site.validator -[calls]-> blog-site.manifest
+  blog-site.validator -[calls]-> zenn-sync.p_frontmatter
+  blog-site.covers -[wire]-> system.p_programs 'node generate-cover.js' {
     metadata { caller 'tools/cover/gen-mobile-covers.js' }
   }
 }
 
 views {
-  view blog_site_function of blog_site {
+  view blog_site_function of blog-site {
     title 'Blog site'
-    include *, * -> blog_site, blog_site -> *
+    include *, * -> blog-site, blog-site -> *
   }
 
   dynamic view blog_site_validate {
     title 'Content validation and Hugo build'
-    system.p_programs -> blog_site.p_validate 'node tools/validate-content.mjs'
-    blog_site.validator -> blog_site.manifest 'map blog and Zenn slugs'
-    blog_site.validator -> zenn_sync.p_frontmatter 'check Zenn frontmatter'
+    blog-site.validator -> blog-site.manifest 'map blog and Zenn slugs'
+    blog-site.validator -> zenn-sync.p_frontmatter 'check Zenn frontmatter'
   }
 }
