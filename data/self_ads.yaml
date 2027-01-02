@@ -96,15 +96,3 @@ items:
     rail: left
     enabled: true
     weight: 80
-
-  - name: "Spotter"
-    category: tool
-    image: "/store/spotter-v1.png"
-    pos: "left top"   # 横長OGグラフィックはタイトル(左上)を見せる
-    url: "https://github.com/kitepon/Spotter"
-    blurb: "Claudeのツール呼び忘れを<b>別Claudeが監査</b>"
-    badge: "GitHub"
-    accent: 3
-    rail: left
-    enabled: true
-    weight: 90
